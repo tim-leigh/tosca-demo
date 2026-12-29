@@ -42,6 +42,27 @@
       "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
     },
     {
+      "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",
+      "file": "oracle/test_tc6_cancel_supplier_invoice.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-6 Cancel Supplier Invoice",
+      "description": "A validated supplier invoice cancelled from Manage Invoices is Canceled with amount 0.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Open Create Invoice",
+        "Enter the invoice header",
+        "Enter the line",
+        "Validate, calculate tax and save",
+        "Find the invoice in Manage Invoices",
+        "Cancel the invoice"
+      ],
+      "sha": "b88b17b46cd0a0beef61d48e589eaf07293a7f24"
+    },
+    {
       "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",
       "file": "oracle/test_tc7_cancel_purchase_order.py",
       "path": "Oracle Fusion/oracle",

@@ -28,7 +28,9 @@ def _status_link(tb, text: str):
 
 
 def test_tc6_cancel_supplier_invoice(tb) -> None:
-    """TC-6: a validated supplier invoice cancelled from Manage Invoices is Canceled with amount 0."""
+    """TC-6 Cancel Supplier Invoice
+
+    A validated supplier invoice cancelled from Manage Invoices is Canceled with amount 0."""
     number = str(random.randint(10000, 99999))
     invoice_amount = str(random.randint(1000, 9999))
     fusion = sign_in(tb, "AP Specialist")
