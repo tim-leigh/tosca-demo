@@ -17,9 +17,12 @@ Never put a password in this repo.
 
 from __future__ import annotations
 
+import json
 import os
+import re
+import time
 
-from tricentis_automation import Secret
+from tricentis_automation import Secret, TBoxError
 from tricentis_automation.oracle_fusion import OracleFusion
 
 DEFAULT_APP_URL = (
@@ -27,9 +30,20 @@ DEFAULT_APP_URL = (
     "/fscmUI/faces/FuseWelcome?fndThemeName=Vision_Default"
 )
 
-# Role (as the qTest steps name it) -> demo-pod username.
+# Role (as the qTest steps name it) -> demo-pod username. On the demo pod
+# CASEY.BROWN holds every role (CASEY.TULANE is locked as inactive).
 DEFAULT_USERS = {
-    "BUYER": "CASEY.BROWN",
+    role: "CASEY.BROWN"
+    for role in (
+        "BUYER",
+        "REQUESTER",
+        "REQUISITION_APPROVER",
+        "CONTRACT_MANAGER",
+        "CONTRACT_APPROVER",
+        "AP_SPECIALIST",
+        "CATEGORY_MANAGER",
+        "CASH_MANAGER",
+    )
 }
 
 
@@ -111,7 +125,130 @@ def guard_native_alerts(tb) -> None:
 
 def guarded_alerts(tb) -> list[str]:
     """Alerts and failed requests recorded by `guard_native_alerts` in this tab."""
-    import json
-
     raw = tb.web.page(title="*").javascript("return sessionStorage.getItem('__txAlertGuard') || '[]'")
     return json.loads(raw)
+
+
+def amount(text: str) -> float:
+    """A number shown by Fusion, such as "1,200.00USD"."""
+    return float(re.sub(r"[^0-9.\-]", "", text))
+
+
+def submit(tb, fusion, expected: str) -> bool:
+    """Click Submit and check the confirmation contains `expected`, then close it.
+
+    Returns False when the pod's CDN (Akamai) refused the page refresh that
+    follows the save ("A connection to the server has failed. (status=403)").
+    Fusion has saved and submitted the document by then but shows no
+    confirmation; this reloads Fusion and the caller must check the outcome.
+    """
+    guard_native_alerts(tb)
+    tb.web.page(title="*").button(text="Submit", tag="A", visible=True).click()
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        time.sleep(2)
+        try:
+            dialog = fusion.dialog()
+            alerts = guarded_alerts(tb)
+        except TBoxError:  # the page is reloading
+            continue
+        if dialog:
+            assert expected in dialog.body_text, f"Unexpected confirmation: {dialog.body_text!r}"
+            fusion.confirm_dialog("OK")
+            fusion.wait_ready()
+            return True
+        if any("status=403" in a for a in alerts):
+            print("The CDN refused the refresh after Submit; checking the result in the next step:", alerts)
+            # The refused request leaves the page busy; load Fusion afresh.
+            fusion.go_home()
+            fusion.wait_ready()
+            return False
+    raise AssertionError(f"No confirmation within 60 s of Submit; recorded alerts: {guarded_alerts(tb)}")
+
+
+def refresh_until(fusion, what: str, done, timeout_s: int | None = None) -> None:
+    """Click Refresh on the open document until `done()` is true."""
+    timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_APPROVAL_TIMEOUT_S", "600"))
+    deadline = time.monotonic() + timeout_s
+    while not done():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"{what} not reached after {timeout_s} s")
+        time.sleep(10)
+        fusion.click_action("Refresh")
+        fusion.wait_ready()
+
+
+# Purchase orders (Procurement > Purchase Orders)
+
+
+def search_order(fusion, po_number: str, supplier: str | None = None) -> dict:
+    """Search Manage Orders for an order and return its result row."""
+    fusion.navigate("Procurement > Purchase Orders")
+    fusion.open_task("Manage Orders")
+    fusion.wait_ready()
+    fusion.expand_section("Search")
+    fusion.fill("Order", po_number)
+    if supplier:
+        fusion.select_lov("Supplier", supplier)
+    fusion.click_action("Search > Search")
+    fusion.wait_ready()
+    row = fusion.table("Headers: Search Results").row_where({"Order": po_number}).values
+    if supplier:
+        assert row["Supplier"] == supplier, row
+    return row
+
+
+def open_order(fusion, po_number: str) -> None:
+    """Open an order from the Manage Orders results."""
+    fusion.table("Headers: Search Results").click_cell(po_number, "Order")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith(f"Purchase Order: {po_number}"), fusion.page_title()
+
+
+def create_order(fusion, supplier: str, line: dict) -> str:
+    """Create a purchase order with one line from Create Order; return its number.
+
+    `line` maps Lines columns (Category Name, Quantity, UOM, Description,
+    Base Price) to values. Leaves the order open in Edit Document, not submitted.
+    """
+    fusion.navigate("Procurement > Purchase Orders")
+    assert fusion.page_title().startswith("Overview - Purchase Orders"), fusion.page_title()
+    fusion.open_task("Create Order")
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Create Order", dialog
+    fusion.select_lov("Supplier", supplier)
+    assert fusion.read("Supplier") == supplier
+    assert fusion.read("Supplier Site"), "Supplier Site did not default"
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    title = fusion.page_title()
+    match = re.search(r"Edit Document \(Purchase Order\): (\S+)", title)
+    assert match, f"Unexpected page title {title!r}"
+    assert fusion.read("Supplier") == supplier
+
+    lines = fusion.table("Lines")
+    lines.add_row()
+    fusion.wait_ready()
+    for column, value in line.items():
+        lines.edit_cell("1", column, value)
+        fusion.wait_ready()
+    row = lines.record_at(1)
+    for column, value in line.items():
+        if column in ("Quantity", "Base Price"):
+            assert amount(row[column]) == float(value), (column, row)
+        else:
+            assert row[column] == value, (column, row)
+    if "Quantity" in line and "Base Price" in line:
+        assert amount(row["Ordered"]) == float(line["Quantity"]) * float(line["Base Price"]), row
+    assert not fusion.errors(), fusion.errors()
+    return match.group(1)
+
+
+def start_change_order(fusion, po_number: str) -> None:
+    """On an open purchase order, click Actions > Edit and confirm the change order."""
+    fusion.click_menu("Actions > Edit")
+    dialog = fusion.dialog()
+    assert dialog and "create a change order" in dialog.body_text, dialog
+    fusion.confirm_dialog("Yes")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
