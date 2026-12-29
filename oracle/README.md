@@ -7,6 +7,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | File | qTest case | Roles | State |
 |---|---|---|---|
 | `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~4 min) |
+| `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (standalone, ~2 min) |
 | `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (standalone, ~4 min) |
 
 ## Run
