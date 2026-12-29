@@ -29,7 +29,7 @@ DEFAULT_APP_URL = (
 
 # Role (as the qTest steps name it) -> demo-pod username.
 DEFAULT_USERS = {
-    "BUYER": "CASEY.TULANE",
+    "BUYER": "CASEY.BROWN",
 }
 
 
@@ -67,3 +67,51 @@ def sign_in(tb, role: str) -> OracleFusion:
         fusion.login(user_for(role), password_for(role))
         fusion.wait_ready()
         return fusion
+
+
+# Fusion (ADF) reports a failed background request with a native alert such as
+# "A connection to the server has failed. (status=403)". TBox cannot answer
+# native alerts on Linux, so one alert blocks every later step. This script
+# records alerts and failed requests in sessionStorage instead; the test still
+# checks the outcome of its step and can show the record when that fails.
+_ALERT_GUARD_JS = r"""
+(function () {
+  sessionStorage.removeItem('__txAlertGuard');
+  if (window.__txAlertGuard) { return 'already'; }
+  window.__txAlertGuard = true;
+  function rec(s) {
+    try {
+      var a = JSON.parse(sessionStorage.getItem('__txAlertGuard') || '[]');
+      a.push(new Date().toISOString() + ' ' + s);
+      sessionStorage.setItem('__txAlertGuard', JSON.stringify(a.slice(-30)));
+    } catch (e) {}
+  }
+  window.alert = function (m) { rec('alert: ' + m); };
+  var open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u) { this.__txUrl = m + ' ' + u; return open.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () {
+    var x = this;
+    x.addEventListener('loadend', function () {
+      if (x.status >= 400 || x.status === 0) { rec('xhr ' + x.status + ' ' + String(x.__txUrl).slice(0, 300)); }
+    });
+    return send.apply(this, arguments);
+  };
+  return 'installed';
+})()
+"""
+
+
+def guard_native_alerts(tb) -> None:
+    """Record Fusion's native alerts on the current page instead of letting them block TBox.
+
+    Each call also clears what an earlier call recorded."""
+    result = tb.web.page(title="*").javascript("return " + _ALERT_GUARD_JS.strip())
+    assert result in ("installed", "already"), f"Alert guard not installed: {result!r}"
+
+
+def guarded_alerts(tb) -> list[str]:
+    """Alerts and failed requests recorded by `guard_native_alerts` in this tab."""
+    import json
+
+    raw = tb.web.page(title="*").javascript("return sessionStorage.getItem('__txAlertGuard') || '[]'")
+    return json.loads(raw)

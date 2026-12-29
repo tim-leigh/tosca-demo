@@ -6,7 +6,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 
 | File | qTest case | Roles | State |
 |---|---|---|---|
-| `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Draft, not yet run |
+| `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~3.5 min) |
 
 ## Run
 
@@ -21,3 +21,24 @@ On Linux, tx also needs the ASP.NET Core Runtime 10
 (`apt-get install aspnetcore-runtime-10.0`).
 
 Users, URL and password variables are described in `fusion_common.py`.
+The Buyer is `CASEY.BROWN` (`CASEY.TULANE` is locked as inactive on the pod).
+
+## Demo pod notes
+
+- **CDN 403 after the first Submit.** In a fresh browser, the pod's Akamai CDN
+  refuses (`403 Access Denied`) the page refresh that follows the first Submit.
+  Fusion has saved and submitted the document by then, but shows the native
+  alert "A connection to the server has failed. (status=403)" instead of the
+  confirmation. TBox cannot answer native alerts on Linux, so
+  `fusion_common.guard_native_alerts()` records alerts on the page instead;
+  the test then reloads Fusion and checks the result in Manage Orders.
+- **Confirmation dialogs.** The pack treats Fusion's "Confirmation" message
+  dialog after Submit as an error (`click_action("Submit")` raises
+  `StepFailed`), so the tests click Submit with an SDK locator and check the
+  dialog text themselves.
+- **Change orders.** Lines for Midtown Computer Supplies pick up source
+  agreement 52291, which makes the line Description read-only in the Lines
+  table of a change order; it is edited on the line's Edit page. A change
+  order also needs its own Description.
+- Orders and change orders for the Buyer approve automatically within about
+  a minute; Status stays Open while a change order is pending.
