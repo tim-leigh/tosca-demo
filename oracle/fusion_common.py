@@ -134,8 +134,10 @@ def amount(text: str) -> float:
     return float(re.sub(r"[^0-9.\-]", "", text))
 
 
-def submit(tb, fusion, expected: str) -> bool:
-    """Click Submit and check the confirmation contains `expected`, then close it.
+def submit(tb, fusion, expected: str | tuple[str, ...], label: str = "Submit") -> bool:
+    """Click Submit (or `label`) and check the confirmation contains `expected`, then close it.
+
+    `expected` can be a tuple of texts, any one of which must be in the confirmation.
 
     Returns False when the pod's CDN (Akamai) refused the page refresh that
     follows the save ("A connection to the server has failed. (status=403)").
@@ -143,7 +145,7 @@ def submit(tb, fusion, expected: str) -> bool:
     confirmation; this reloads Fusion and the caller must check the outcome.
     """
     guard_native_alerts(tb)
-    tb.web.page(title="*").button(text="Submit", tag="A", visible=True).click()
+    tb.web.page(title="*").button(text=label, tag="A", visible=True).click()
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         time.sleep(2)
@@ -153,17 +155,18 @@ def submit(tb, fusion, expected: str) -> bool:
         except TBoxError:  # the page is reloading
             continue
         if dialog:
-            assert expected in dialog.body_text, f"Unexpected confirmation: {dialog.body_text!r}"
+            texts = (expected,) if isinstance(expected, str) else expected
+            assert any(t in dialog.body_text for t in texts), f"Unexpected confirmation: {dialog.body_text!r}"
             fusion.confirm_dialog("OK")
             fusion.wait_ready()
             return True
         if any("status=403" in a for a in alerts):
-            print("The CDN refused the refresh after Submit; checking the result in the next step:", alerts)
+            print(f"The CDN refused the refresh after {label}; checking the result in the next step:", alerts)
             # The refused request leaves the page busy; load Fusion afresh.
             fusion.go_home()
             fusion.wait_ready()
             return False
-    raise AssertionError(f"No confirmation within 60 s of Submit; recorded alerts: {guarded_alerts(tb)}")
+    raise AssertionError(f"No confirmation within 60 s of {label}; recorded alerts: {guarded_alerts(tb)}")
 
 
 def refresh_until(fusion, what: str, done, timeout_s: int | None = None) -> None:

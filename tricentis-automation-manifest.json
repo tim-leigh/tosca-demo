@@ -86,6 +86,30 @@
       "sha": "83d6d24c0f58c8adc309ea56c587f5c36c8f301e"
     },
     {
+      "id": "oracle/test_tc9_cancel_sourcing_negotiation.py::test_tc9_cancel_sourcing_negotiation",
+      "file": "oracle/test_tc9_cancel_sourcing_negotiation.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-9 Cancel Sourcing Negotiation",
+      "description": "A published negotiation cancelled from its Actions menu is Canceled.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the negotiation from the template",
+        "Overview: title and close date",
+        "Lines: add a line",
+        "Requirements and Contract Terms",
+        "Suppliers: add the supplier",
+        "Publish",
+        "Find the negotiation and wait until it is Active",
+        "Cancel the negotiation",
+        "Check the negotiation is Canceled"
+      ],
+      "sha": "8a59101a1783ab3191c773848f1e953f7a3099fb"
+    },
+    {
       "id": "tests/test_create_sales_order.py::test_create_sales_order",
       "file": "tests/test_create_sales_order.py",
       "path": "tests",

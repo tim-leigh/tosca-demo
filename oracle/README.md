@@ -9,6 +9,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~4 min) |
 | `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (standalone, ~2 min) |
 | `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (standalone, ~4 min) |
+| `test_tc9_cancel_sourcing_negotiation.py` | TC-9 Cancel Sourcing Negotiation | Category Manager | Passing (standalone, 3-7 min; waits for approval) |
 
 ## Run
 
@@ -56,5 +57,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   agreement 52291, which makes the line Description read-only in the Lines
   table of a change order; it is edited on the line's Edit page. A change
   order also needs its own Description.
+- Purchase requisitions: the tests never delete cart lines. A cart left by
+  someone else is moved out with More Actions > Save for Later (it stays a
+  Draft requisition).
 - Orders and change orders for the Buyer approve automatically within about
   a minute; Status stays Open while a change order is pending.
