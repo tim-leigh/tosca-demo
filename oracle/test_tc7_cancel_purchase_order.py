@@ -40,7 +40,9 @@ REASON = "Testing"
 
 
 def test_tc7_cancel_purchase_order(tb) -> None:
-    """TC-7: cancelling the only line of an open PO through a change order cancels the PO."""
+    """TC-7 Cancel Purchase Order
+
+    Cancelling the only line of an open PO through a change order cancels the PO."""
     fusion = sign_in(tb, "Buyer")
 
     with tb.group("Create the order with one line"):

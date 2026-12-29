@@ -41,7 +41,9 @@ AMENDED_DESCRIPTION = "Testing"
 
 
 def test_tc2_amend_purchase_order(tb) -> None:
-    """TC-2: an open PO changed through a change order is Open again with the new line description."""
+    """TC-2 Amend Purchase Order
+
+    An open PO changed through a change order is Open again with the new line description."""
     fusion = sign_in(tb, "Buyer")
 
     with tb.group("Create the order with one line"):

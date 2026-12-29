@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "framework": "pytest",
+  "generator": "tx 1.1.1843",
+  "paths": [
+    {
+      "path": "tests",
+      "tags": [
+        "sap"
+      ]
+    },
+    {
+      "path": "oracle",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "prefix": "Oracle Fusion"
+    }
+  ],
+  "tests": [
+    {
+      "id": "oracle/test_tc2_amend_purchase_order.py::test_tc2_amend_purchase_order",
+      "file": "oracle/test_tc2_amend_purchase_order.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-2 Amend Purchase Order",
+      "description": "An open PO changed through a change order is Open again with the new line description.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the order with one line",
+        "Submit the order",
+        "Find the order in Manage Orders",
+        "Open the order and wait until it is Open",
+        "Edit through a change order",
+        "Amend the line description and submit",
+        "Wait until the change order is approved"
+      ],
+      "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
+    },
+    {
+      "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",
+      "file": "oracle/test_tc7_cancel_purchase_order.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-7 Cancel Purchase Order",
+      "description": "Cancelling the only line of an open PO through a change order cancels the PO.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the order with one line",
+        "Submit the order",
+        "Find the order in Manage Orders",
+        "Open the order and wait until it is Open",
+        "Edit through a change order",
+        "Cancel the line",
+        "Submit the change order",
+        "Wait until the order is Canceled"
+      ],
+      "sha": "83d6d24c0f58c8adc309ea56c587f5c36c8f301e"
+    },
+    {
+      "id": "tests/test_create_sales_order.py::test_create_sales_order",
+      "file": "tests/test_create_sales_order.py",
+      "path": "tests",
+      "name": "Create sales order (VA01)",
+      "description": "Creates a standard sales order with Create Sales Orders (VA01) from the\nSAP Fiori launchpad and checks the \"Standard Order NNNN has been saved\" toast.",
+      "tags": [
+        "sap"
+      ],
+      "steps": [
+        "Login",
+        "Create sales order"
+      ],
+      "sha": "077a14b1cf2f77bff6b6dcc523c70d048235ffb2"
+    }
+  ]
+}

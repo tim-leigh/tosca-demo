@@ -30,6 +30,15 @@ inactive), so `DEFAULT_USERS` maps all roles to it; override one with
 Shared flows (sign-in, Submit with its confirmation, Refresh until a state,
 purchase order create/search/open/change order) are in `fusion_common.py`.
 
+## Tosca Cloud
+
+Tosca Cloud finds the tests in `tricentis-automation-manifest.json` at the
+repository root (tags `oracle-fusion` and `regression`, folder
+`Oracle Fusion/oracle`). A test's first docstring line is its name in Tosca
+Cloud (`TC-N <qTest name>`), the rest its description. After adding or
+changing a test, run `tx manifest sync` and commit the manifest with it;
+`tx manifest check` fails when it is stale.
+
 ## Demo pod notes
 
 - **CDN 403 after the first Submit.** In a fresh browser, the pod's Akamai CDN
