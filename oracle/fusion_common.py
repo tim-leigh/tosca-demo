@@ -108,6 +108,56 @@ def switch_user(tb, fusion, role: str) -> OracleFusion:
     return sign_in(tb, role)
 
 
+
+def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None) -> str:
+    """Approve the signed-in user's worklist task that matches `search`; return its title.
+
+    Opens Worklist, searches until the task is assigned (repeating, as the
+    notification can take a while), opens it (a new tab), clicks Approve and
+    Submit, and checks that the task has left the Assigned list.
+    """
+    timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_APPROVAL_TIMEOUT_S", "600"))
+    fusion.navigate("Worklist")
+    fusion.wait_ready()
+    loaded = time.monotonic() + 90
+    while True:  # the task list loads after the page ("Tasklist is loading...")
+        try:
+            fusion.read("Search")
+            break
+        except TBoxError:
+            assert time.monotonic() < loaded, "The worklist did not load"
+            time.sleep(3)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.search("Search", search)
+        fusion.wait_ready()
+        tasks = fusion.table("Main Task List")
+        if tasks.row_count():
+            break
+        assert time.monotonic() < deadline, f"No worklist task for {search!r} after {timeout_s} s"
+        time.sleep(20)
+        fusion.click_action("Refresh")
+        fusion.wait_ready()
+    hit = tasks.find(search)
+    title = hit.cells[1]
+    tasks.click_cell(str(hit.row), "Title")
+    task_page = tb.web.page(title=title[:40] + "*")
+    fusion.wait_ready()
+    fusion.click_action("Approve")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "Approve" in dialog.body_text, dialog
+    task_page.button(text="Submit", visible=True).click()  # closes the task tab
+    time.sleep(3)
+    tb.web.page(title="Worklist*")
+    fusion.click_action("Refresh")
+    fusion.wait_ready()
+    fusion.search("Search", search)
+    fusion.wait_ready()
+    assert fusion.table("Main Task List").row_count() == 0, f"{title!r} is still assigned"
+    return title
+
+
 # Fusion (ADF) reports a failed background request with a native alert such as
 # "A connection to the server has failed. (status=403)". TBox cannot answer
 # native alerts on Linux, so one alert blocks every later step. This script
@@ -367,5 +417,29 @@ def refresh_requisition_until(tb, fusion, number: str, status: str, timeout_s: i
         assert time.monotonic() < deadline, f"Requisition {number} is {requisition_status(tb)!r}, not {status!r}"
         time.sleep(15)
         tb.web.page(title="*").javascript("location.reload(); return 1")
+        time.sleep(3)
+        fusion.wait_ready()
+
+
+def requisition_approver(tb, fusion, number: str, timeout_s: int = 300) -> str:
+    """Name of the approver the open requisition waits for (More Actions > View Approvers).
+
+    Reloads until Fusion shows one, then returns to the requisition details.
+    """
+    page = tb.web.page(title="*")
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.click_action("More Actions")
+        page.element(css="[role=menuitem]", text="View Approvers", visible=True).click()
+        fusion.wait_ready()
+        time.sleep(2)
+        match = re.search(r"Pending approval by ([A-Z][\w'.-]+(?: [A-Z][\w'.-]+)+?) (?:Header|Line|Stage)", _page_text(tb))
+        fusion.click_action("Go back")
+        fusion.wait_ready()
+        if match:
+            return match.group(1)
+        assert time.monotonic() < deadline, f"No approver shown for requisition {number}"
+        time.sleep(15)
+        page.javascript("location.reload(); return 1")
         time.sleep(3)
         fusion.wait_ready()
