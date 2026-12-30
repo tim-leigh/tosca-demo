@@ -430,6 +430,7 @@ def requisition_approver(tb, fusion, number: str, timeout_s: int = 300) -> str:
     deadline = time.monotonic() + timeout_s
     while True:
         fusion.click_action("More Actions")
+        time.sleep(2)  # the menu opens after the click returns
         page.element(css="[role=menuitem]", text="View Approvers", visible=True).click()
         fusion.wait_ready()
         time.sleep(2)
