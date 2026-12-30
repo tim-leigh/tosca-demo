@@ -69,6 +69,11 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - Purchase requisitions: the tests never delete cart lines. A cart left by
   someone else is moved out with More Actions > Save for Later (it stays a
   Draft requisition).
+- TC-5 (auto-create PO from an approved requisition) is not in the suite
+  yet: an approved Dell 7440 requisition stayed Approved (not Ordered) for
+  10 minutes, so this pod does not create the order by itself for that
+  item. It needs a catalog item on an agreement set to create orders
+  automatically, or a buyer step (Process Requisitions).
 - A requisition cancelled within seconds of Submit (before Fusion starts the
   approval) silently stays Pending approval; TC-8 retries the cancel.
 - Orders and change orders for the Buyer approve automatically within about

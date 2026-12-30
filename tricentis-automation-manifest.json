@@ -122,27 +122,6 @@
       "sha": "47d33dd7bc716caaf57319cdd700ac8654839a08"
     },
     {
-      "id": "oracle/test_tc5_auto_create_po_from_requisition.py::test_tc5_auto_create_po_from_requisition",
-      "file": "oracle/test_tc5_auto_create_po_from_requisition.py",
-      "path": "Oracle Fusion/oracle",
-      "name": "TC-5 Auto-Create Purchase Order From Approved Requisition",
-      "description": "An approved requisition becomes a purchase order for its supplier and price.",
-      "tags": [
-        "oracle-fusion",
-        "regression"
-      ],
-      "steps": [
-        "Sign in",
-        "Submit the requisition",
-        "Note the approver",
-        "Approve as the Requisition Approver",
-        "Check the requisition is Approved",
-        "Find the purchase order as the Buyer",
-        "Review supplier, price and schedule"
-      ],
-      "sha": "b90cfbdb997d8483a4198c164998f5ca1870290d"
-    },
-    {
       "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",
       "file": "oracle/test_tc6_cancel_supplier_invoice.py",
       "path": "Oracle Fusion/oracle",
