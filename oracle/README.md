@@ -7,9 +7,11 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | File | qTest case | Roles | State |
 |---|---|---|---|
 | `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~4 min) |
+| `test_tc4_auto_approve_requisition.py` | TC-4 Auto-Approve Requisition Under Approval Limits | Requester | Passing (standalone, ~2 min) |
 | `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (standalone, ~2 min) |
 | `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (standalone, ~4 min) |
 | `test_tc10_create_ad_hoc_payment.py` | TC-10 Create Ad Hoc Payment | Cash Manager (PHILIP.CAWLEY) | Passing (standalone, ~1.5 min) |
+| `test_tc8_cancel_requisition_before_approval.py` | TC-8 Cancel Requisition Before Approval | Requester | Passing (standalone, ~2 min) |
 | `test_tc9_cancel_sourcing_negotiation.py` | TC-9 Cancel Sourcing Negotiation | Category Manager | Passing (standalone, 3-7 min; waits for approval) |
 
 ## Run
@@ -26,12 +28,15 @@ On Linux, tx also needs the ASP.NET Core Runtime 10
 
 Users, URL and password variables are described in `fusion_common.py`.
 On the demo pod `CASEY.BROWN` holds most roles (`CASEY.TULANE` is locked as
-inactive). The Cash Manager is `PHILIP.CAWLEY` and the Contract Manager
-`CALVIN.ROTH` (a Procurement Manager). Override one with
+inactive). The Cash Manager is `PHILIP.CAWLEY`, the Contract Manager
+`CALVIN.ROTH` (a Procurement Manager), and the approvers Fusion routes to
+are `KYLE.HUTCHINS` (contracts) and `TIFFANY.IRVING` (requisitions over the
+limit). Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
-Shared flows (sign-in, Submit with its confirmation, Refresh until a state,
-purchase order create/search/open/change order) are in `fusion_common.py`.
+Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
+Refresh until a state, purchase order create/search/open/change order,
+requisition cart/submit/open/status) are in `fusion_common.py`.
 
 ## Tosca Cloud
 
@@ -62,5 +67,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - Purchase requisitions: the tests never delete cart lines. A cart left by
   someone else is moved out with More Actions > Save for Later (it stays a
   Draft requisition).
+- A requisition cancelled within seconds of Submit (before Fusion starts the
+  approval) silently stays Pending approval; TC-8 retries the cancel.
 - Orders and change orders for the Buyer approve automatically within about
   a minute; Status stays Open while a change order is pending.

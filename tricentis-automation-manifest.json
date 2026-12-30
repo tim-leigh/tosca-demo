@@ -62,6 +62,25 @@
       "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
     },
     {
+      "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
+      "file": "oracle/test_tc4_auto_approve_requisition.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-4 Auto-Approve Requisition Under Approval Limits",
+      "description": "A requisition under the approval limits is Approved with no approver action.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Start with an empty cart",
+        "Add the item to the cart and submit",
+        "Open the requisition and wait until it is Approved",
+        "Review the requisition"
+      ],
+      "sha": "47d33dd7bc716caaf57319cdd700ac8654839a08"
+    },
+    {
       "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",
       "file": "oracle/test_tc6_cancel_supplier_invoice.py",
       "path": "Oracle Fusion/oracle",
@@ -104,6 +123,26 @@
         "Wait until the order is Canceled"
       ],
       "sha": "83d6d24c0f58c8adc309ea56c587f5c36c8f301e"
+    },
+    {
+      "id": "oracle/test_tc8_cancel_requisition_before_approval.py::test_tc8_cancel_requisition_before_approval",
+      "file": "oracle/test_tc8_cancel_requisition_before_approval.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-8 Cancel Requisition Before Approval",
+      "description": "A requisition cancelled while Pending approval is Canceled.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Start with an empty cart",
+        "Add the item to the cart and submit",
+        "Open the requisition",
+        "Cancel the requisition",
+        "Check the requisition is Canceled"
+      ],
+      "sha": "0751563ba8823baa19e2681c05d6df8cf1ac0edf"
     },
     {
       "id": "oracle/test_tc9_cancel_sourcing_negotiation.py::test_tc9_cancel_sourcing_negotiation",

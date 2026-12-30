@@ -37,8 +37,6 @@ DEFAULT_USERS = {
     for role in (
         "BUYER",
         "REQUESTER",
-        "REQUISITION_APPROVER",
-        "CONTRACT_APPROVER",
         "AP_SPECIALIST",
         "CATEGORY_MANAGER",
     )
@@ -47,6 +45,8 @@ DEFAULT_USERS.update(
     {
         "CASH_MANAGER": "PHILIP.CAWLEY",  # alternate: TAD.BAILEY
         "CONTRACT_MANAGER": "CALVIN.ROTH",  # Procurement Manager; alternate: LAURA.PETROVA
+        "CONTRACT_APPROVER": "KYLE.HUTCHINS",  # contract approvals are routed to him
+        "REQUISITION_APPROVER": "TIFFANY.IRVING",  # requisitions over the limit are routed to her
     }
 )
 
@@ -85,6 +85,27 @@ def sign_in(tb, role: str) -> OracleFusion:
         fusion.login(user_for(role), password_for(role))
         fusion.wait_ready()
         return fusion
+
+
+
+def sign_out(tb, fusion) -> None:
+    """Sign out from the Settings and Actions (user) menu and wait for the sign-in page."""
+    with tb.group("Sign out"):
+        fusion.go_home()
+        fusion.wait_ready()
+        page = tb.web.page(title="*")
+        page.link(id="*_UIScmil3u", tag="A", visible=True).click()  # Settings and Actions
+        page.link(text="Sign Out", tag="A", visible=True).click()
+        deadline = time.monotonic() + 60
+        while "/ui/v1/signin" not in page.url():
+            assert time.monotonic() < deadline, f"Not signed out: {page.url()}"
+            time.sleep(1)
+
+
+def switch_user(tb, fusion, role: str) -> OracleFusion:
+    """Sign out and sign in again as the test user for `role`."""
+    sign_out(tb, fusion)
+    return sign_in(tb, role)
 
 
 # Fusion (ADF) reports a failed background request with a native alert such as
@@ -259,3 +280,92 @@ def start_change_order(fusion, po_number: str) -> None:
     fusion.confirm_dialog("Yes")
     fusion.wait_ready()
     assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
+
+
+# Purchase requisitions (Procurement > Purchase Requisitions, Redwood)
+
+
+def _page_text(tb) -> str:
+    return tb.web.page(title="*").javascript("return (document.body.innerText || '').replace(/\\s+/g, ' ')")
+
+
+def open_requisitions(fusion) -> None:
+    """Open Self Service Procurement (the requisition catalog home)."""
+    fusion.navigate("Procurement > Purchase Requisitions")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith("Self Service Procurement"), fusion.page_title()
+
+
+def empty_cart(tb, fusion) -> None:
+    """Make sure the cart is empty before a test adds to it.
+
+    The tests never delete cart lines: a cart left by someone else is moved
+    out with More Actions > Save for Later, which keeps it as a Draft
+    requisition.
+    """
+    fusion.open_tab("Cart")
+    fusion.wait_ready()
+    if "Your cart is empty" not in _page_text(tb):
+        fusion.click_menu("More Actions > Save for Later")
+        dialog = fusion.dialog()
+        assert dialog and "Your shopping cart will be cleared" in dialog.body_text, dialog
+        fusion.confirm_dialog("Save for Later")
+        fusion.wait_ready()
+        fusion.open_tab("Cart")
+        fusion.wait_ready()
+    assert "Your cart is empty" in _page_text(tb), "The cart is not empty"
+
+
+def submit_catalog_requisition(tb, fusion, query: str, item: str) -> str:
+    """Search the catalog, add `item` to the (empty) cart, submit it; return the requisition number."""
+    fusion.open_tab("Self Service Procurement")
+    fusion.wait_ready()
+    fusion.search("Search for items or services", query)
+    fusion.wait_ready()
+    fusion.click_action(f"{item} > Add to Cart")
+    fusion.wait_ready()
+    fusion.open_tab("Cart")
+    fusion.wait_ready()
+    text = _page_text(tb)
+    match = re.search(r"Requisition (\d+)", text)
+    assert match and item in text, f"{item!r} is not in the cart: {text[:300]!r}"
+    number = match.group(1)
+    guard_native_alerts(tb)
+    fusion.click_action("Submit")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not re.search(rf"(Pending approval|Approved) Requisition {number}", _page_text(tb)):
+        assert time.monotonic() < deadline, f"Requisition {number} not submitted; alerts {guarded_alerts(tb)}"
+        time.sleep(2)
+    return number
+
+
+def open_requisition(tb, fusion, number: str) -> None:
+    """Open a requisition from My recent requisitions on the Self Service Procurement home."""
+    fusion.open_tab("Self Service Procurement")
+    fusion.wait_ready()
+    tb.web.page(title="*").element(
+        css='li[role="gridcell"]', text=f"*Requisition {number}*", visible=True
+    ).click()
+    fusion.wait_ready()
+    assert fusion.page_title().startswith("Requisition Details"), fusion.page_title()
+    assert requisition_status(tb) and number in _page_text(tb)[:200], _page_text(tb)[:200]
+
+
+def requisition_status(tb) -> str:
+    """The status badge of the open requisition (Pending approval, Approved, Canceled...)."""
+    return tb.web.page(title="*").element(
+        css="span.oj-sp-header-general-overview-badge-text", visible=True
+    ).read()
+
+
+def refresh_requisition_until(tb, fusion, number: str, status: str, timeout_s: int | None = None) -> None:
+    """Reload the open requisition until its status is `status`."""
+    timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_APPROVAL_TIMEOUT_S", "600"))
+    deadline = time.monotonic() + timeout_s
+    while requisition_status(tb) != status:
+        assert time.monotonic() < deadline, f"Requisition {number} is {requisition_status(tb)!r}, not {status!r}"
+        time.sleep(15)
+        tb.web.page(title="*").javascript("location.reload(); return 1")
+        time.sleep(3)
+        fusion.wait_ready()
