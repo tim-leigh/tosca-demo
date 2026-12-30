@@ -9,6 +9,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~4 min) |
 | `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (standalone, ~2 min) |
 | `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (standalone, ~4 min) |
+| `test_tc10_create_ad_hoc_payment.py` | TC-10 Create Ad Hoc Payment | Cash Manager (PHILIP.CAWLEY) | Passing (standalone, ~1.5 min) |
 | `test_tc9_cancel_sourcing_negotiation.py` | TC-9 Cancel Sourcing Negotiation | Category Manager | Passing (standalone, 3-7 min; waits for approval) |
 
 ## Run
@@ -24,8 +25,9 @@ On Linux, tx also needs the ASP.NET Core Runtime 10
 (`apt-get install aspnetcore-runtime-10.0`).
 
 Users, URL and password variables are described in `fusion_common.py`.
-On the demo pod `CASEY.BROWN` holds every role (`CASEY.TULANE` is locked as
-inactive), so `DEFAULT_USERS` maps all roles to it; override one with
+On the demo pod `CASEY.BROWN` holds most roles (`CASEY.TULANE` is locked as
+inactive). The Cash Manager is `PHILIP.CAWLEY` and the Contract Manager
+`CALVIN.ROTH` (a Procurement Manager). Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, Submit with its confirmation, Refresh until a state,

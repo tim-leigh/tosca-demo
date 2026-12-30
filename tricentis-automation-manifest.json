@@ -20,6 +20,26 @@
   ],
   "tests": [
     {
+      "id": "oracle/test_tc10_create_ad_hoc_payment.py::test_tc10_create_ad_hoc_payment",
+      "file": "oracle/test_tc10_create_ad_hoc_payment.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-10 Create Ad Hoc Payment",
+      "description": "A submitted ad hoc payment is listed in Manage Ad Hoc Payments with its payee and amount.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Open Create Ad Hoc Payment",
+        "Enter the payment",
+        "Submit and confirm",
+        "Find the payment in Manage Ad Hoc Payments",
+        "Done"
+      ],
+      "sha": "564bfce803f11b3a69751a20f13791677fc29b19"
+    },
+    {
       "id": "oracle/test_tc2_amend_purchase_order.py::test_tc2_amend_purchase_order",
       "file": "oracle/test_tc2_amend_purchase_order.py",
       "path": "Oracle Fusion/oracle",

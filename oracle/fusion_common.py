@@ -31,20 +31,24 @@ DEFAULT_APP_URL = (
 )
 
 # Role (as the qTest steps name it) -> demo-pod username. On the demo pod
-# CASEY.BROWN holds every role (CASEY.TULANE is locked as inactive).
+# CASEY.BROWN holds most roles (CASEY.TULANE is locked as inactive).
 DEFAULT_USERS = {
     role: "CASEY.BROWN"
     for role in (
         "BUYER",
         "REQUESTER",
         "REQUISITION_APPROVER",
-        "CONTRACT_MANAGER",
         "CONTRACT_APPROVER",
         "AP_SPECIALIST",
         "CATEGORY_MANAGER",
-        "CASH_MANAGER",
     )
 }
+DEFAULT_USERS.update(
+    {
+        "CASH_MANAGER": "PHILIP.CAWLEY",  # alternate: TAD.BAILEY
+        "CONTRACT_MANAGER": "CALVIN.ROTH",  # Procurement Manager; alternate: LAURA.PETROVA
+    }
+)
 
 
 def app_url() -> str:
