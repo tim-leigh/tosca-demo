@@ -16,15 +16,11 @@ from __future__ import annotations
 import os
 import random
 
-from fusion_common import amount, sign_in
+from fusion_common import _status_link, amount, create_invoice, search_invoice, sign_in
 
 BUSINESS_UNIT = os.environ.get("AP_BUSINESS_UNIT", "US1 Business Unit")
 SUPPLIER = os.environ.get("AP_SUPPLIER", "Midtown Computer Supplies")
 CHARGE_ACCOUNT = os.environ.get("AP_CHARGE_ACCOUNT", "101.10.60540.120.000.000")
-
-
-def _status_link(tb, text: str):
-    return tb.web.page(title="*").link(text=text, visible=True)
 
 
 def test_tc6_cancel_supplier_invoice(tb) -> None:
@@ -35,56 +31,13 @@ def test_tc6_cancel_supplier_invoice(tb) -> None:
     invoice_amount = str(random.randint(1000, 9999))
     fusion = sign_in(tb, "AP Specialist")
 
-    with tb.group("Open Create Invoice"):
-        fusion.navigate("Payables > Invoices")
-        fusion.open_task("Create Invoice")
-        assert fusion.page_title().startswith("Create Invoice"), fusion.page_title()
-
-    with tb.group("Enter the invoice header"):
-        fusion.select_lov("Business Unit", BUSINESS_UNIT)
-        fusion.select_lov("Supplier", SUPPLIER)
-        assert fusion.read("Business Unit") == BUSINESS_UNIT
-        assert fusion.read("Supplier") == SUPPLIER
-        assert fusion.read("Supplier Site"), "Supplier Site did not default"
-        fusion.fill("Number", number)
-        fusion.fill("Amount", invoice_amount)
-        fusion.wait_ready()
-        assert fusion.read("Number") == number
-        assert amount(fusion.read("Amount")) == float(invoice_amount)
-
-    with tb.group("Enter the line"):
-        fusion.expand_section("Lines")
-        lines = fusion.table("Lines")
-        lines.edit_cell("1", "Amount", invoice_amount)
-        fusion.wait_ready()
-        lines.edit_cell("1", "Distribution Combination", CHARGE_ACCOUNT)
-        fusion.wait_ready()
-        assert amount(lines.read_cell("1", "Amount")) == float(invoice_amount)
-        assert lines.read_cell("1", "Distribution Combination") == CHARGE_ACCOUNT
-        assert not fusion.errors(), fusion.errors()
-
-    with tb.group("Validate, calculate tax and save"):
-        fusion.expand_section("Taxes")
-        fusion.click_menu("Invoice Actions > Validate")
-        fusion.wait_ready()
-        assert _status_link(tb, "Validated").count() == 1, "The invoice is not Validated"
-        fusion.click_menu("Invoice Actions > Calculate Tax")
-        fusion.wait_ready()
-        assert not fusion.errors(), fusion.errors()
-        assert amount(fusion.read("Totals > Total")) >= float(invoice_amount)
-        fusion.click_action("Save and Close")
-        fusion.wait_ready()
-        assert not fusion.page_title().startswith("Create Invoice"), fusion.page_title()
+    total = create_invoice(tb, fusion, BUSINESS_UNIT, SUPPLIER, number, invoice_amount, CHARGE_ACCOUNT)
 
     with tb.group("Find the invoice in Manage Invoices"):
-        fusion.open_task("Manage Invoices")
-        fusion.fill("Invoice Number", number)
-        fusion.click_action("Search")
-        fusion.wait_ready()
-        row = fusion.table().row_where({"Invoice Number": number}).values
+        row = search_invoice(fusion, number)
         assert row["Supplier or Party"] == SUPPLIER, row
         assert row["Validation Status"] == "Validated", row
-        assert amount(row["Invoice Amount"]) == float(invoice_amount), row
+        assert amount(row["Invoice Amount"]) == total, row
 
     with tb.group("Cancel the invoice"):
         fusion.table().click_row(number)

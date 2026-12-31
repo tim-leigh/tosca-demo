@@ -39,6 +39,9 @@ DEFAULT_USERS = {
         "REQUESTER",
         "AP_SPECIALIST",
         "CATEGORY_MANAGER",
+        "RECEIVER",
+        "SUPPLIER_ADMINISTRATOR",
+        "BI_AUTHOR",
     )
 }
 DEFAULT_USERS.update(
@@ -205,18 +208,23 @@ def amount(text: str) -> float:
     return float(re.sub(r"[^0-9.\-]", "", text))
 
 
-def submit(tb, fusion, expected: str | tuple[str, ...], label: str = "Submit") -> bool:
+def submit(tb, fusion, expected: str | tuple[str, ...], label: str = "Submit", tag: str | None = "A") -> str:
     """Click Submit (or `label`) and check the confirmation contains `expected`, then close it.
 
     `expected` can be a tuple of texts, any one of which must be in the confirmation.
 
-    Returns False when the pod's CDN (Akamai) refused the page refresh that
+    Returns the confirmation text, or "" when the pod's CDN (Akamai) refused the page refresh that
     follows the save ("A connection to the server has failed. (status=403)").
     Fusion has saved and submitted the document by then but shows no
     confirmation; this reloads Fusion and the caller must check the outcome.
     """
     guard_native_alerts(tb)
-    tb.web.page(title="*").button(text=label, tag="A", visible=True).click()
+    button = (
+        tb.web.page(title="*").button(text=label, tag=tag, visible=True)
+        if tag
+        else tb.web.page(title="*").button(text=label, visible=True)
+    )
+    button.click()
     deadline = time.monotonic() + 60
     page = tb.web.page(title="*")
     while time.monotonic() < deadline:
@@ -227,15 +235,16 @@ def submit(tb, fusion, expected: str | tuple[str, ...], label: str = "Submit") -
         if dialog:
             texts = (expected,) if isinstance(expected, str) else expected
             assert any(t in dialog.body_text for t in texts), f"Unexpected confirmation: {dialog.body_text!r}"
+            text = dialog.body_text
             fusion.confirm_dialog("OK")
             fusion.wait_ready()
-            return True
+            return text
         if any("status=403" in a for a in alerts):
             print(f"The CDN refused the refresh after {label}; checking the result in the next step:", alerts)
             # The refused request leaves the page busy; load Fusion afresh.
             fusion.go_home()
             fusion.wait_ready()
-            return False
+            return ""
     raise AssertionError(f"No confirmation within 60 s of {label}; recorded alerts: {guarded_alerts(tb)}")
 
 
@@ -254,13 +263,21 @@ def refresh_until(fusion, what: str, done, timeout_s: int | None = None) -> None
 # Purchase orders (Procurement > Purchase Orders)
 
 
-def search_order(fusion, po_number: str, supplier: str | None = None) -> dict:
-    """Search Manage Orders for an order and return its result row."""
+def search_order(fusion, po_number: str, supplier: str | None = None, buyer: str | None = None) -> dict:
+    """Search Manage Orders for an order and return its result row.
+
+    The search defaults Buyer to the signed-in user; it is set to `buyer`, or
+    cleared, so orders for another buyer are found too.
+    """
     fusion.navigate("Procurement > Purchase Orders")
     fusion.open_task("Manage Orders")
     fusion.wait_ready()
     fusion.expand_section("Search")
     fusion.fill("Order", po_number)
+    if buyer:
+        fusion.select_lov("Buyer", buyer)
+    else:
+        fusion.fill("Buyer", "")
     if supplier:
         fusion.select_lov("Supplier", supplier)
     fusion.click_action("Search > Search")
@@ -278,7 +295,7 @@ def open_order(fusion, po_number: str) -> None:
     assert fusion.page_title().startswith(f"Purchase Order: {po_number}"), fusion.page_title()
 
 
-def create_order(fusion, supplier: str, line: dict) -> str:
+def create_order(fusion, supplier: str, line: dict, buyer: str | None = None) -> str:
     """Create a purchase order with one line from Create Order; return its number.
 
     `line` maps Lines columns (Category Name, Quantity, UOM, Description,
@@ -292,6 +309,9 @@ def create_order(fusion, supplier: str, line: dict) -> str:
     fusion.select_lov("Supplier", supplier)
     assert fusion.read("Supplier") == supplier
     assert fusion.read("Supplier Site"), "Supplier Site did not default"
+    if buyer:
+        fusion.select_lov("Buyer", buyer)
+        assert fusion.read("Buyer") == buyer
     fusion.click_action("Create")
     fusion.wait_ready()
     title = fusion.page_title()
@@ -705,3 +725,220 @@ def add_noncatalog_request(tb, fusion, description: str, category: str, quantity
     fusion.open_tab("Cart")
     fusion.wait_ready()
     assert description in _page_text(tb), "The line is not in the cart"
+
+
+# Payables invoices (Payables > Invoices)
+
+
+def _status_link(tb, text: str):
+    """The validation status link beside the invoice title (Validated, Canceled...)."""
+    return tb.web.page(title="*").link(text=text, visible=True)
+
+
+def create_invoice(
+    tb, fusion, business_unit: str, supplier: str, number: str, invoice_amount: str, charge_account: str
+) -> float:
+    """Create, validate and save a one-line standard invoice; return its total (line + tax).
+
+    The header Amount is set to line amount + tax when Calculate Tax finds any.
+    Ends back in the Invoices work area.
+    """
+    with tb.group("Open Create Invoice"):
+        fusion.navigate("Payables > Invoices")
+        fusion.open_task("Create Invoice")
+        assert fusion.page_title().startswith("Create Invoice"), fusion.page_title()
+
+    with tb.group("Enter the invoice header"):
+        fusion.select_lov("Business Unit", business_unit)
+        fusion.select_lov("Supplier", supplier)
+        assert fusion.read("Business Unit") == business_unit
+        assert fusion.read("Supplier") == supplier
+        assert fusion.read("Supplier Site"), "Supplier Site did not default"
+        fusion.fill("Number", number)
+        fusion.fill("Amount", invoice_amount)
+        fusion.wait_ready()
+        assert fusion.read("Number") == number
+        assert amount(fusion.read("Amount")) == float(invoice_amount)
+
+    with tb.group("Enter the line"):
+        fusion.expand_section("Lines")
+        lines = fusion.table("Lines")
+        lines.edit_cell("1", "Amount", invoice_amount)
+        fusion.wait_ready()
+        lines.edit_cell("1", "Distribution Combination", charge_account)
+        fusion.wait_ready()
+        assert amount(lines.read_cell("1", "Amount")) == float(invoice_amount)
+        assert lines.read_cell("1", "Distribution Combination") == charge_account
+        assert not fusion.errors(), fusion.errors()
+
+    return finish_invoice(tb, fusion, float(invoice_amount))
+
+
+def finish_invoice(tb, fusion, line_amount: float) -> float:
+    """Calculate tax, set the header Amount to line + tax, validate and save; return the total."""
+    with tb.group("Calculate tax, validate and save"):
+        fusion.expand_section("Taxes")
+        fusion.click_menu("Invoice Actions > Calculate Tax")
+        fusion.wait_ready()
+        assert not fusion.errors(), fusion.errors()
+        tax = amount(fusion.read("Totals > Tax"))
+        total = round(line_amount + tax, 2)
+        if amount(fusion.read("Amount")) != total:
+            fusion.fill("Amount", f"{total:.2f}")
+            fusion.wait_ready()
+        assert amount(fusion.read("Amount")) == total, (fusion.read("Amount"), total)
+        fusion.click_menu("Invoice Actions > Validate")
+        fusion.wait_ready()
+        assert _status_link(tb, "Validated").count() == 1, f"The invoice is not Validated: {fusion.messages()}"
+        assert amount(fusion.read("Totals > Total")) == total, fusion.read("Totals > Total")
+        fusion.click_action("Save and Close")
+        fusion.wait_ready()
+        assert not fusion.page_title().startswith("Create Invoice"), fusion.page_title()
+    return total
+
+
+def search_invoice(fusion, number: str) -> dict:
+    """Search Manage Invoices for an invoice number; return the result row."""
+    fusion.navigate("Payables > Invoices")
+    fusion.open_task("Manage Invoices")
+    fusion.wait_ready()
+    fusion.fill("Invoice Number", number)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    return fusion.table().row_where({"Invoice Number": number}).values
+
+
+# Payables payments (Payables > Payments)
+
+
+def create_quick_payment(
+    tb, fusion, business_unit: str, party: str, bank_account: str, method: str, profile: str, invoice_number: str
+) -> str:
+    """Create a Quick payment for one invoice from Create Payment; return the payment number."""
+    with tb.group("Open Create Payment"):
+        fusion.navigate("Payables > Payments")
+        fusion.open_task("Create Payment")
+        fusion.wait_ready()
+        assert fusion.page_title().startswith("Create Payment"), fusion.page_title()
+
+    with tb.group("Enter the payment"):
+        fusion.select_lov("Business Unit", business_unit)
+        fusion.select_lov("Supplier or Party", party)
+        fusion.select("Type", "Quick")
+        fusion.select_lov("Disbursement Bank Account", bank_account)
+        fusion.select_lov("Payment Method", method)
+        fusion.select_lov("Payment Process Profile", profile)
+        fusion.wait_ready()
+        for label, value in [
+            ("Business Unit", business_unit),
+            ("Supplier or Party", party),
+            ("Type", "Quick"),
+            ("Disbursement Bank Account", bank_account),
+            ("Payment Method", method),
+            ("Payment Process Profile", profile),
+        ]:
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        assert fusion.read("Payment Date"), "Payment Date is empty"
+
+    with tb.group("Add the invoice"):
+        fusion.click_action("Select and Add")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Select and Add: Invoices to Pay", dialog
+        fusion.fill("Invoice Number", invoice_number)
+        fusion.click_action("Search")
+        fusion.wait_ready()
+        fusion.table("Search Results").click_row(invoice_number)
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+        row = fusion.table("Invoices to Pay").row_where({"Number": invoice_number}).values
+        assert amount(row["Amount"]) == amount(row["Unpaid"]) > 0, row
+
+    with tb.group("Save the payment"):
+        text = submit(tb, fusion, "has been created", label="Save and Close", tag=None)
+        match = re.search(r"Payment (\d+) for", text)
+        assert match, text
+    return match.group(1)
+
+
+def invoice_payments(fusion, invoice_number: str) -> list[dict]:
+    """Open the invoice from Manage Invoices (already searched) and return its Payments rows."""
+    fusion.table().click_cell(invoice_number, "Invoice Number")
+    fusion.wait_ready()
+    fusion.open_tab("Payments")
+    fusion.wait_ready()
+    payments = fusion.table("Payments")
+    return [payments.record_at(i) for i in range(1, payments.row_count() + 1)]
+
+
+def post_invoice_to_ledger(fusion, invoice_number: str) -> None:
+    """Create final accounting for an invoice (Invoice Actions > Post to Ledger).
+
+    This release calls the qTest step's "Account in Final" Post to Ledger.
+    Starts in Manage Invoices with the invoice in the results.
+    """
+    fusion.table().click_cell(invoice_number, "Invoice Number")
+    fusion.wait_ready()
+    fusion.click_menu("Actions > Edit")
+    fusion.wait_ready()
+    fusion.click_menu("Invoice Actions > Post to Ledger")
+    dialog = fusion.dialog()
+    assert dialog and "The accounting has been completed" in dialog.body_text, dialog
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    fusion.click_action("Save and Close")
+    fusion.wait_ready()
+
+
+def search_payment(fusion, payment_number: str) -> dict:
+    """Search Manage Payments for a payment number; return the result row."""
+    fusion.navigate("Payables > Payments")
+    fusion.open_task("Manage Payments")
+    fusion.wait_ready()
+    fusion.fill("Payment Number", payment_number)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    return fusion.table().row_where({"Payment Number": payment_number}).values
+
+
+def start_po_matched_invoice(fusion, po_number: str, timeout_s: int = 900) -> None:
+    """In Create Invoice, pick `po_number` as Identifying PO.
+
+    A newly approved order shows up in the Identifying PO search a few
+    minutes after it is Open, so the search is repeated until it does.
+    """
+    fusion.click_action("Search: Identifying PO")
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Search and Select: Identifying PO", dialog
+    fusion.fill("Purchase Order", po_number)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.click_action("Search")
+        fusion.wait_ready()
+        if fusion.table().row_count():
+            break
+        assert time.monotonic() < deadline, f"{po_number} not offered as Identifying PO after {timeout_s} s"
+        time.sleep(30)
+    fusion.table().click_row(po_number)
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    assert fusion.read("Identifying PO") == po_number
+
+
+def match_invoice_to_po(tb, fusion, po_number: str) -> dict:
+    """Lines > Match Invoice Lines: match the order's first schedule; return the matched invoice line."""
+    fusion.expand_section("Lines")
+    assert fusion.read("Action") == "Match Invoice Lines", fusion.read("Action")
+    fusion.click_action("Go")
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Match Invoice Lines", dialog
+    # The Match checkbox column has no header the pack can name.
+    tb.web.page(title="*").checkbox(id="*:_ATp:ta1:0:sb1::content", visible=True).click()
+    fusion.wait_ready()
+    schedule = fusion.table().record_at(1)
+    assert schedule["Purchase Order > Number"] == po_number and amount(schedule["Amount"]) > 0, schedule
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    line = fusion.table("Lines").record_at(1)
+    assert line["Purchase Order > Number"] == po_number, line
+    assert amount(line["Amount"]) == amount(schedule["Amount"]), (line, schedule)
+    return line

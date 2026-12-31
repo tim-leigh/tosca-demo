@@ -93,6 +93,24 @@
       "sha": "11b92e6c5b621bb50cafc62a0640654f987cbbd2"
     },
     {
+      "id": "oracle/test_tc14_create_payment_for_supplier_invoice.py::test_tc14_create_payment_for_supplier_invoice",
+      "file": "oracle/test_tc14_create_payment_for_supplier_invoice.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-14 Create Payment For Supplier Invoice",
+      "description": "A Quick payment for a validated invoice pays it in full.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create invoice",
+        "Create quick payment",
+        "Check the invoice is paid"
+      ],
+      "sha": "683ce07de360d0427607fa5f7a6d4e71af031c2c"
+    },
+    {
       "id": "oracle/test_tc15_create_requisition_from_catalog_item.py::test_tc15_create_requisition_from_catalog_item",
       "file": "oracle/test_tc15_create_requisition_from_catalog_item.py",
       "path": "Oracle Fusion/oracle",
@@ -111,6 +129,23 @@
         "Wait until the requisition is Approved"
       ],
       "sha": "0f5c87200eb542f7c9c37ada5cf38350a2836df6"
+    },
+    {
+      "id": "oracle/test_tc16_create_standard_supplier_invoice.py::test_tc16_create_standard_supplier_invoice",
+      "file": "oracle/test_tc16_create_standard_supplier_invoice.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-16 Create Standard Supplier Invoice",
+      "description": "A validated standard invoice is listed in Manage Invoices with its total.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create invoice",
+        "Find the invoice in Manage Invoices"
+      ],
+      "sha": "2047f5d00d5ddb9a53d78ff01963a5935cfcb6c9"
     },
     {
       "id": "oracle/test_tc17_create_noncatalog_requisition.py::test_tc17_create_noncatalog_requisition",
@@ -185,6 +220,29 @@
       "sha": "a0dd351e8d0dec3389d893954ab81b97ebbfdadd"
     },
     {
+      "id": "oracle/test_tc21_match_invoice_to_po_2way.py::test_tc21_match_invoice_to_po_2way",
+      "file": "oracle/test_tc21_match_invoice_to_po_2way.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-21 Match Supplier Invoice To Purchase Order (2-Way)",
+      "description": "An invoice matched to an open purchase order validates with no holds.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the order",
+        "Schedule: delivery dates and 2-way match",
+        "Submit the order",
+        "Find the order and wait until it is Open",
+        "Create the invoice for the order as the AP Specialist",
+        "Match the invoice line to the order",
+        "Finish invoice",
+        "Check the invoice validated with no holds"
+      ],
+      "sha": "18f5643dcc6d0fd4ebb96f3778975fde02f7c716"
+    },
+    {
       "id": "oracle/test_tc28_submit_requisition_for_approval.py::test_tc28_submit_requisition_for_approval",
       "file": "oracle/test_tc28_submit_requisition_for_approval.py",
       "path": "Oracle Fusion/oracle",
@@ -223,6 +281,27 @@
         "Wait until the change order is approved"
       ],
       "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
+    },
+    {
+      "id": "oracle/test_tc32_supplier_invoice_to_payment.py::test_tc32_supplier_invoice_to_payment",
+      "file": "oracle/test_tc32_supplier_invoice_to_payment.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-32 Supplier Invoice to Payment",
+      "description": "An invoice is validated, paid and accounted, and its payment is Negotiable.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create invoice",
+        "Check approval is not required",
+        "Create quick payment",
+        "Create final accounting for the invoice",
+        "Check the invoice",
+        "Check the payment"
+      ],
+      "sha": "215816d414bd44449ebb059bd4da3547e927e1e5"
     },
     {
       "id": "oracle/test_tc3_approve_purchase_requisition.py::test_tc3_approve_purchase_requisition",
@@ -274,14 +353,11 @@
       ],
       "steps": [
         "Sign in",
-        "Open Create Invoice",
-        "Enter the invoice header",
-        "Enter the line",
-        "Validate, calculate tax and save",
+        "Create invoice",
         "Find the invoice in Manage Invoices",
         "Cancel the invoice"
       ],
-      "sha": "b88b17b46cd0a0beef61d48e589eaf07293a7f24"
+      "sha": "fb715cda822b182de37b8fe5f6eaf3a86da4ae8a"
     },
     {
       "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",

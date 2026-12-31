@@ -19,11 +19,15 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc11_create_blanket_purchase_agreement.py` | TC-11 Create Blanket Purchase Agreement | Buyer | Passing (~1.5 min) |
 | `test_tc12_create_contract_purchase_agreement.py` | TC-12 Create Contract Purchase Agreement | Buyer | Passing (~1.5 min) |
 | `test_tc13_create_procurement_contract.py` | TC-13 Create Procurement Contract | Contract Manager | Passing (~3 min) |
+| `test_tc14_create_payment_for_supplier_invoice.py` | TC-14 Create Payment For Supplier Invoice | AP Specialist | Passing (~4 min) |
 | `test_tc15_create_requisition_from_catalog_item.py` | TC-15 Create Requisition From Catalog Item | Requester | Passing (~2.5 min) |
+| `test_tc16_create_standard_supplier_invoice.py` | TC-16 Create Standard Supplier Invoice | AP Specialist | Passing (~2 min) |
 | `test_tc17_create_noncatalog_requisition.py` | TC-17 Create Noncatalog Requisition | Requester | Passing (~1.5 min) |
 | `test_tc18_create_sourcing_negotiation.py` | TC-18 Create Sourcing Negotiation | Category Manager | Passing (~3 min) |
 | `test_tc20_create_purchase_order_manually.py` | TC-20 Create Purchase Order Manually | Buyer | Passing (~2.5 min) |
+| `test_tc21_match_invoice_to_po_2way.py` | TC-21 Match Supplier Invoice To Purchase Order (2-Way) | Buyer, AP Specialist | Passing (~4.5 min) |
 | `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
+| `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -99,6 +103,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
     flow instead.
   - Left on the pod: 204462 in Calvin Roth's Process Requisitions queue and
     draft 204463 (saved for later).
+- Invoices: the header Amount is set to line + tax after Calculate Tax
+  (ABC Bank invoices get tax). Invoice approval is Not required for ABC Bank
+  and Midtown, so TC-32's approval steps do not apply. This release calls
+  "Account in Final" Post to Ledger.
+- A new purchase order shows up in Create Invoice's Identifying PO search a
+  few minutes after it is Open; TC-21 repeats that search.
 - TC-17's qTest steps use More Actions > Enter Requisition Line; this pod's
   Redwood page has Create Noncatalog Request with the same fields. Its
   category list shows a code before the name ("204.54 Laptops").
