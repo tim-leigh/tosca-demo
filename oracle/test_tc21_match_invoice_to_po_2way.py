@@ -15,7 +15,6 @@ Notes from the demo pod:
 
 from __future__ import annotations
 
-import datetime
 import os
 import random
 
@@ -28,6 +27,7 @@ from fusion_common import (
     refresh_until,
     search_invoice,
     search_order,
+    set_schedule,
     sign_in,
     start_po_matched_invoice,
     submit,
@@ -45,23 +45,13 @@ def test_tc21_match_invoice_to_po_2way(tb) -> None:
     An invoice matched to an open purchase order validates with no holds."""
     price = str(random.randint(1000, 9999))
     line = {"Category Name": "Laptops", "Quantity": "1", "UOM": "Ea", "Description": "Testing", "Base Price": price}
-    today = datetime.date.today().strftime("%m/%d/%Y")
     fusion = sign_in(tb, "Buyer")
 
     with tb.group("Create the order"):
         po_number = create_order(fusion, SUPPLIER, line, buyer=BUYER)
 
     with tb.group("Schedule: delivery dates and 2-way match"):
-        fusion.table("Lines").click_cell("1", "Edit")
-        fusion.wait_ready()
-        fusion.set_date("Requested Delivery Date", today)
-        fusion.set_date("Promised Delivery Date", today)
-        fusion.select("Match Approval Level", "2 Way")
-        assert fusion.read("Requested Delivery Date") and fusion.read("Promised Delivery Date")
-        assert fusion.read("Match Approval Level") == "2 Way"
-        fusion.click_action("OK")
-        fusion.wait_ready()
-        assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
+        set_schedule(fusion, po_number, "2 Way")
 
     with tb.group("Submit the order"):
         submit(tb, fusion, f"The document (Purchase Order) {po_number} was submitted for approval.")

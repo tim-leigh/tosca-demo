@@ -240,7 +240,115 @@
         "Finish invoice",
         "Check the invoice validated with no holds"
       ],
-      "sha": "18f5643dcc6d0fd4ebb96f3778975fde02f7c716"
+      "sha": "aeebf1aea413b8e6eb33156c9f2cd7f7fb8d10d5"
+    },
+    {
+      "id": "oracle/test_tc22_match_invoice_to_po_receipt_3way.py::test_tc22_match_invoice_to_po_and_receipt_3way",
+      "file": "oracle/test_tc22_match_invoice_to_po_receipt_3way.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-22 Match Supplier Invoice To Purchase Order And Receipt (3-Way)",
+      "description": "An invoice matched to a received purchase order validates with no holds.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the order",
+        "Schedule: delivery dates and 3-way match",
+        "Submit the order",
+        "Find the order and wait until it is Open",
+        "Switch user",
+        "Receive po",
+        "Create the invoice for the order as the AP Specialist",
+        "Match the invoice line to the order and receipt",
+        "Finish invoice",
+        "Check the invoice validated with no holds"
+      ],
+      "sha": "c433ee8c4267b542c518d767d2e0382280f3a803"
+    },
+    {
+      "id": "oracle/test_tc23_receive_partial_quantity.py::test_tc23_receive_partial_quantity",
+      "file": "oracle/test_tc23_receive_partial_quantity.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-23 Receive Partial Quantity Against Purchase Order",
+      "description": "Receiving part of the quantity leaves the rest expected and the order Open.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create open order",
+        "Amount",
+        "Switch user",
+        "Receive po",
+        "Check the rest is still expected",
+        "Check the order as the Buyer"
+      ],
+      "sha": "ca1565788704c6d30c1e6f906b1c815391d7f533"
+    },
+    {
+      "id": "oracle/test_tc24_receive_purchase_order_items.py::test_tc24_receive_purchase_order_items",
+      "file": "oracle/test_tc24_receive_purchase_order_items.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-24 Receive Purchase Order Items (Standard Receipt)",
+      "description": "Receiving the full quantity closes the order for receiving.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create open order",
+        "Switch user",
+        "Receive po",
+        "Check nothing is left to receive",
+        "Check the order as the Buyer"
+      ],
+      "sha": "91fbf2b675540444c1d04f42de84bc4da2e4fd11"
+    },
+    {
+      "id": "oracle/test_tc26_reject_purchase_requisition.py::test_tc26_reject_purchase_requisition",
+      "file": "oracle/test_tc26_reject_purchase_requisition.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-26 Reject Purchase Requisition",
+      "description": "A requisition rejected from the approver's worklist is Rejected for the requester.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit the requisition",
+        "Note the approver",
+        "Reject as the Requisition Approver",
+        "Check the requisition is Rejected"
+      ],
+      "sha": "f4bf71e04e76a0897b45f76c2a432c0d00522e2b"
+    },
+    {
+      "id": "oracle/test_tc27_return_received_goods.py::test_tc27_return_received_goods",
+      "file": "oracle/test_tc27_return_received_goods.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-27 Return Received Goods To Supplier",
+      "description": "Returning a received unit opens the order for receiving again.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create open order",
+        "Switch user",
+        "Receive po",
+        "Check the order is Closed for Receiving",
+        "Switch user",
+        "Return receipt",
+        "Check the unit is expected again",
+        "Check the order is Open again"
+      ],
+      "sha": "083e3d23f85ec671c3ba9114bd9211948ad42c9d"
     },
     {
       "id": "oracle/test_tc28_submit_requisition_for_approval.py::test_tc28_submit_requisition_for_approval",

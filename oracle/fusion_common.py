@@ -112,12 +112,12 @@ def switch_user(tb, fusion, role: str) -> OracleFusion:
 
 
 
-def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None) -> str:
-    """Approve the signed-in user's worklist task that matches `search`; return its title.
+def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None, action: str = "Approve") -> str:
+    """Approve (or `action`, e.g. "Reject") the signed-in user's worklist task matching `search`; return its title.
 
     Opens Worklist, searches until the task is assigned (repeating, as the
-    notification can take a while), opens it (a new tab), clicks Approve and
-    Submit, and checks that the task has left the Assigned list.
+    notification can take a while), opens it (a new tab), clicks the action
+    and Submit, and checks that the task has left the Assigned list.
     """
     timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_APPROVAL_TIMEOUT_S", "600"))
     fusion.navigate("Worklist")
@@ -142,10 +142,10 @@ def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None) -
     tasks.click_cell(str(hit.row), "Title")
     task_page = tb.web.page(title=title[:40] + "*")
     fusion.wait_ready()
-    fusion.click_action("Approve")
+    fusion.click_action(action)
     fusion.wait_ready()
     dialog = fusion.dialog()
-    assert dialog and "Approve" in dialog.body_text, dialog
+    assert dialog and action in dialog.body_text, dialog
     task_page.button(text="Submit", visible=True).click()  # closes the task tab
     time.sleep(3)
     tb.web.page(title="Worklist*")
@@ -924,8 +924,11 @@ def start_po_matched_invoice(fusion, po_number: str, timeout_s: int = 900) -> No
     assert fusion.read("Identifying PO") == po_number
 
 
-def match_invoice_to_po(tb, fusion, po_number: str) -> dict:
-    """Lines > Match Invoice Lines: match the order's first schedule; return the matched invoice line."""
+def match_invoice_to_po(tb, fusion, po_number: str, receipt: str | None = None) -> dict:
+    """Lines > Match Invoice Lines: match the order's first schedule; return the matched invoice line.
+
+    With `receipt`, the schedule must show a received quantity (3-way match).
+    """
     fusion.expand_section("Lines")
     assert fusion.read("Action") == "Match Invoice Lines", fusion.read("Action")
     fusion.click_action("Go")
@@ -936,9 +939,203 @@ def match_invoice_to_po(tb, fusion, po_number: str) -> dict:
     fusion.wait_ready()
     schedule = fusion.table().record_at(1)
     assert schedule["Purchase Order > Number"] == po_number and amount(schedule["Amount"]) > 0, schedule
+    if receipt:
+        # The schedules match by Order, so the receipt number column stays
+        # empty; the schedule details show the received quantity instead.
+        details = fusion.dialog().body_text
+        received = re.search(r"Received ([\d.,]+)", details)
+        assert received and amount(received.group(1)) > 0, f"No received quantity on the schedule: {details[-300:]!r}"
     fusion.confirm_dialog("OK")
     fusion.wait_ready()
     line = fusion.table("Lines").record_at(1)
     assert line["Purchase Order > Number"] == po_number, line
     assert amount(line["Amount"]) == amount(schedule["Amount"]), (line, schedule)
     return line
+
+
+# Receiving (Inventory Management, Redwood: Expected Shipment Lines)
+
+
+def open_inventory_management(fusion) -> None:
+    """Open the Redwood Inventory Management page (from Home: Redwood pages have their own navigator)."""
+    fusion.go_home()
+    fusion.wait_ready()
+    fusion.navigate("nv_itemNode_groupnode_supply_chain_execution_InventoryManagement_Redwood")
+    fusion.wait_ready()
+
+
+def _select_first_row(tb) -> None:
+    """Tick the selector box of the first oj-table row (unless it is ticked already)."""
+    page = tb.web.page(title="*")
+    state = page.javascript(
+        "var c = document.querySelector('oj-table tbody tr input.oj-selectorbox');"
+        " return c ? c.getAttribute('aria-checked') : 'none'"
+    )
+    assert state != "none", "No row to select"
+    if state != "true":
+        page.element(css="oj-table tbody tr input.oj-selectorbox", visible=True, index=1).click()
+        time.sleep(1)
+
+
+def find_expected_shipment_line(tb, fusion, po_number: str) -> dict:
+    """Open Expected Shipment Lines for `po_number` with no other filters; return its line."""
+    open_inventory_management(fusion)
+    fusion.search("Expected Shipment Lines", po_number)
+    fusion.wait_ready()
+    match = re.search(r"Clear \(\d+\)", _page_text(tb))
+    if match:  # a default Due Date filter hides new lines
+        fusion.click_action(match.group(0))
+        fusion.wait_ready()
+        fusion.search("Try a document number, shipment, or item", po_number)
+        fusion.wait_ready()
+    lines = fusion.table()
+    row = lines.row_where({"Document Number": po_number}).values
+    assert row["Document Type"] == "Purchase order", row
+    return row
+
+
+def receive_po(tb, fusion, po_number: str, quantity: str | None = None) -> str:
+    """Receive `quantity` (default: all that is expected) of the order's first line and submit the receipt.
+
+    Returns the receipt number from the confirmation, or "" if the
+    confirmation was gone before it could be read.
+    """
+    with tb.group("Find the expected shipment line"):
+        expected = find_expected_shipment_line(tb, fusion, po_number)
+        _select_first_row(tb)
+        fusion.click_action("Receive")
+        fusion.wait_ready()
+        assert "Receive Lines" in _page_text(tb)[:200], _page_text(tb)[:200]
+
+    if quantity is not None:
+        with tb.group(f"Set the receive quantity to {quantity}"):
+            page = tb.web.page(title="*")
+            page.element(css='oj-table tbody tr button[aria-label="Edit"]', visible=True, index=1).click()
+            fusion.wait_ready()
+            dialog = fusion.dialog()
+            assert dialog and dialog.title == "Receive line", dialog
+            fusion.fill("Quantity", quantity)
+            assert amount(fusion.read("Quantity")) == float(quantity)
+            fusion.confirm_dialog("Done")
+            fusion.wait_ready()
+
+    with tb.group("Create and submit the receipt"):
+        assert po_number in _page_text(tb), "The order is not on Receive Lines"
+        _select_first_row(tb)
+        fusion.click_action("Create Receipt")
+        fusion.wait_ready()
+        text = _page_text(tb)
+        assert "New Receipt" in text[:200] and po_number in text, text[:300]
+        fusion.click_action("Submit")
+        receipt = ""
+        deadline = time.monotonic() + 60
+        while not receipt:
+            # The confirmation ("Receipt 1234 created") is a short-lived toast.
+            found = re.search(r"Receipt (\d+)\D{0,20}created", f"{fusion.toast()} {_page_text(tb)}")
+            if found:
+                receipt = found.group(1)
+            elif "New Receipt" not in _page_text(tb)[:200]:
+                break
+            assert time.monotonic() < deadline, f"The receipt was not submitted: {fusion.messages()}"
+            time.sleep(0.5)
+        fusion.wait_ready()
+        assert not fusion.errors(), fusion.errors()
+    return receipt
+
+
+def expected_quantity(tb, fusion, po_number: str) -> float:
+    """Quantity still expected for the order in Expected Shipment Lines (0 when none is left)."""
+    open_inventory_management(fusion)
+    fusion.search("Expected Shipment Lines", po_number)
+    fusion.wait_ready()
+    match = re.search(r"Clear \(\d+\)", _page_text(tb))
+    if match:
+        fusion.click_action(match.group(0))
+        fusion.wait_ready()
+        fusion.search("Try a document number, shipment, or item", po_number)
+        fusion.wait_ready()
+    if po_number not in _page_text(tb):
+        return 0.0
+    return amount(fusion.table().row_where({"Document Number": po_number}).values["Quantity"])
+
+
+def create_open_order(tb, fusion, supplier: str, line: dict, buyer: str | None = None) -> str:
+    """Create and submit a one-line purchase order and wait until it is Open; return its number."""
+    with tb.group("Create the order"):
+        po_number = create_order(fusion, supplier, line, buyer=buyer)
+    with tb.group("Submit the order"):
+        submit(tb, fusion, f"The document (Purchase Order) {po_number} was submitted for approval.")
+    with tb.group("Find the order and wait until it is Open"):
+        row = search_order(fusion, po_number, supplier, buyer)
+        assert row["Status"] in ("Pending Approval", "Open"), row
+        open_order(fusion, po_number)
+        refresh_until(fusion, "Status Open", lambda: fusion.read("Status") == "Open")
+    return po_number
+
+
+def return_receipt(tb, fusion, receipt: str, supplier: str, supplier_site: str, quantity: str) -> None:
+    """Return `quantity` of a receipt's line to the supplier (Inventory Management > Returns)."""
+    with tb.group("Create a supplier return"):
+        open_inventory_management(fusion)
+        fusion.click_action("View all actions")
+        fusion.wait_ready()
+        fusion.click_action("Returns")
+        fusion.wait_ready()
+        fusion.click_action("Create Return")
+        fusion.wait_ready()
+        assert "New Return" in _page_text(tb)[:200], _page_text(tb)[:200]
+        time.sleep(2)  # the Return Type list does not open until the page has settled
+        fusion.select("Return Type", "Supplier")
+        fusion.wait_ready()
+        fusion.select("Supplier", supplier)
+        fusion.wait_ready()
+        fusion.select("Supplier Site", supplier_site)
+        fusion.wait_ready()
+        assert fusion.read("Return Type") == "Supplier"
+        assert fusion.read("Supplier") == supplier and fusion.read("Supplier Site") == supplier_site
+
+    with tb.group(f"Add the line of receipt {receipt}"):
+        fusion.click_action("Add")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Select lines to return", dialog
+        fusion.search("Search by receipt number", receipt)
+        fusion.wait_ready()
+        row = fusion.table("Results").row_where({"Receipt": receipt}).values
+        assert row["Line Status"] == "Delivered", row
+        tb.web.page(title="*").element(css="tr input.oj-checkbox", visible=True, index=1).click()
+        fusion.confirm_dialog("Add")
+        fusion.wait_ready()
+        assert receipt in _page_text(tb), "The receipt line was not added"
+
+    with tb.group(f"Return {quantity} and submit"):
+        tb.web.page(title="*").element(css='tr button[aria-label="Edit"]', visible=True, index=1).click()
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Return line", dialog
+        fusion.fill("Quantity", quantity)
+        assert amount(fusion.read("Quantity")) == float(quantity)
+        fusion.confirm_dialog("Update")
+        fusion.wait_ready()
+        fusion.click_action("Submit")
+        deadline = time.monotonic() + 60
+        while "New Return" in _page_text(tb)[:200]:
+            assert time.monotonic() < deadline, f"The return was not submitted: {fusion.messages()}"
+            time.sleep(1)
+        assert not fusion.errors(), fusion.errors()
+
+
+def set_schedule(fusion, po_number: str, match_level: str) -> None:
+    """On a new order's first line (Edit page): delivery dates today and the Match Approval Level."""
+    import datetime
+
+    today = datetime.date.today().strftime("%m/%d/%Y")
+    fusion.table("Lines").click_cell("1", "Edit")
+    fusion.wait_ready()
+    fusion.set_date("Requested Delivery Date", today)
+    fusion.set_date("Promised Delivery Date", today)
+    fusion.select("Match Approval Level", match_level)
+    assert fusion.read("Requested Delivery Date") and fusion.read("Promised Delivery Date")
+    assert fusion.read("Match Approval Level") == match_level
+    fusion.click_action("OK")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
