@@ -538,6 +538,24 @@
       "sha": "fe2a7497755272312cb8dae4c650cc3060659187"
     },
     {
+      "id": "oracle/test_tc36_convert_partner.py::test_tc36_convert_partner",
+      "file": "oracle/test_tc36_convert_partner.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-36 Convert Partner",
+      "description": "A new partner taken through Assign Territories is listed as Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create partner",
+        "Assign territories and save",
+        "Find the partner"
+      ],
+      "sha": "a0be25c6d36df5f1670c37e1286b39388477796d"
+    },
+    {
       "id": "oracle/test_tc37_create_interorganization_transfer.py::test_tc37_create_interorganization_transfer",
       "file": "oracle/test_tc37_create_interorganization_transfer.py",
       "path": "Oracle Fusion/oracle",

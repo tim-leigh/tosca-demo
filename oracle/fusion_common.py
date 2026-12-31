@@ -1472,11 +1472,21 @@ def cash_advance_status(tb, fusion, advance: str) -> str:
 
 # Sales (the Sales home page's app cards; Leads and Opportunities lists)
 
-def open_sales_app(tb, fusion, card: str, title: str) -> None:
-    """Open a Sales app from its card on the home page (e.g. "MKL_LEADS_CARD_0" for Leads)."""
+def open_sales_app(tb, fusion, card: str, title: str, tab: str | None = None) -> None:
+    """Open an app from its card on the home page (e.g. "MKL_LEADS_CARD_0" for Leads).
+
+    `tab` is the home page tab that holds the card, when it is not the first one.
+    """
     fusion.go_home()
     fusion.wait_ready()
-    tb.web.page(title="*").link(id=card).click()
+    page = tb.web.page(title="*")
+    if tab:
+        page.link(text=tab, visible=True).click()
+        deadline = time.monotonic() + 30
+        while not page.link(id=card, visible=True).count():
+            assert time.monotonic() < deadline, f"No {card} card on the {tab} tab"
+            time.sleep(1)
+    page.link(id=card).click()
     fusion.wait_ready()
     deadline = time.monotonic() + 60
     while not fusion.page_title().startswith(title):
@@ -1560,6 +1570,56 @@ def convert_lead(tb, fusion, name: str) -> str:
         time.sleep(2)
     assert not fusion.errors(), fusion.errors()
     return opportunity
+
+
+# Partners (Partner Management > Partners)
+
+def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_name: str) -> None:
+    """Create an Active Gold partner with an address and a primary contact; leave it open in Edit Partner."""
+    with tb.group(f"Create the partner {name}"):
+        open_sales_app(tb, fusion, "ZPM_PARTNERS_CARD_0", "Partners", tab="Partner Management")
+        fusion.click_action("Create Partner")
+        fusion.wait_ready()
+        fusion.fill("Name", name)
+        for label, value in [("Type", "Certification and compliance provider"), ("Tier", "Gold"), ("Status", "Active")]:
+            fusion.select(label, value)
+            fusion.wait_ready()
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        assert fusion.read("Country") == "United States", fusion.read("Country")
+        fusion.fill("Address Line 1", address)
+        fusion.fill("City", city)  # fills State and County from the geography
+        fusion.wait_ready()
+        assert fusion.read("City") == city, fusion.read("City")
+
+    with tb.group("Add the primary contact and save"):
+        fusion.fill("First Name", "Test")
+        fusion.fill("Last Name", contact_last_name)
+        fusion.fill("Job Title", "Sales Manager")
+        fusion.fill("Email", f"{contact_last_name.lower()}@example.com")
+        fusion.wait_ready()
+        fusion.click_action("Save and Continue")
+        fusion.wait_ready()
+        assert f"Edit Partner: {name}" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+
+
+def assign_partner_territories(tb, fusion) -> None:
+    """Run Actions > Assign Territories on the open partner and wait for its Processing dialog to close."""
+    page = tb.web.page(title="*")
+    page.button(text="Actions", visible=True, index=1).click()
+    time.sleep(1)
+    item = page.element(css='[role="menuitem"][id$=":object-subtitle:cmi1"]', visible=True)
+    assert item.read().strip() == "Assign Territories", item.read()
+    item.click()
+    deadline = time.monotonic() + 120
+    time.sleep(2)
+    while True:
+        dialog = fusion.dialog()
+        if not dialog:
+            break
+        assert dialog.title == "Processing" and not dialog.is_error, dialog
+        assert time.monotonic() < deadline, "The territory assignment did not finish"
+        time.sleep(2)
+    assert not fusion.errors(), fusion.errors()
 
 
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)
