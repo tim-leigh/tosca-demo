@@ -40,6 +40,114 @@
       "sha": "564bfce803f11b3a69751a20f13791677fc29b19"
     },
     {
+      "id": "oracle/test_tc11_create_blanket_purchase_agreement.py::test_tc11_create_blanket_purchase_agreement",
+      "file": "oracle/test_tc11_create_blanket_purchase_agreement.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-11 Create Blanket Purchase Agreement",
+      "description": "A blanket purchase agreement with one line, once submitted, is listed in Manage Agreements.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the agreement",
+        "Add a line",
+        "Submit the agreement",
+        "Find the agreement in Manage Agreements"
+      ],
+      "sha": "7d4edea3916637852ee605ce621dd9adf8c1ed6e"
+    },
+    {
+      "id": "oracle/test_tc12_create_contract_purchase_agreement.py::test_tc12_create_contract_purchase_agreement",
+      "file": "oracle/test_tc12_create_contract_purchase_agreement.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-12 Create Contract Purchase Agreement",
+      "description": "A contract purchase agreement, once submitted, is listed in Manage Agreements.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the agreement",
+        "Submit the agreement",
+        "Find the agreement in Manage Agreements"
+      ],
+      "sha": "4307b363c4c7c1229fa6bd72615e5334611777c2"
+    },
+    {
+      "id": "oracle/test_tc13_create_procurement_contract.py::test_tc13_create_procurement_contract",
+      "file": "oracle/test_tc13_create_procurement_contract.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-13 Create Procurement Contract",
+      "description": "A new contract with an item line, once submitted, is Pending approval in Manage Contracts.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create and submit contract"
+      ],
+      "sha": "11b92e6c5b621bb50cafc62a0640654f987cbbd2"
+    },
+    {
+      "id": "oracle/test_tc15_create_requisition_from_catalog_item.py::test_tc15_create_requisition_from_catalog_item",
+      "file": "oracle/test_tc15_create_requisition_from_catalog_item.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-15 Create Requisition From Catalog Item",
+      "description": "A requisition for a catalog item is submitted and Approved, with its amount and requester.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the catalog item and add it to the cart",
+        "Check the cart",
+        "Submit the requisition",
+        "Open the requisition",
+        "Wait until the requisition is Approved"
+      ],
+      "sha": "0f5c87200eb542f7c9c37ada5cf38350a2836df6"
+    },
+    {
+      "id": "oracle/test_tc17_create_noncatalog_requisition.py::test_tc17_create_noncatalog_requisition",
+      "file": "oracle/test_tc17_create_noncatalog_requisition.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-17 Create Noncatalog Requisition",
+      "description": "A noncatalog requisition line for 100 USD is submitted and shown in My Requisitions.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Enter the noncatalog line",
+        "Submit the requisition",
+        "Check the requisition in My Requisitions"
+      ],
+      "sha": "2e1f2b1337201be6c7f11c604638ee5c0eed427c"
+    },
+    {
+      "id": "oracle/test_tc18_create_sourcing_negotiation.py::test_tc18_create_sourcing_negotiation",
+      "file": "oracle/test_tc18_create_sourcing_negotiation.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-18 Create Sourcing Negotiation",
+      "description": "A negotiation published from the template is listed in Manage Negotiations.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create and publish negotiation",
+        "Find the negotiation in Manage Negotiations"
+      ],
+      "sha": "f8d4010249e8e108bc5fef958b7a0731314cc36f"
+    },
+    {
       "id": "oracle/test_tc1_amend_procurement_contract.py::test_tc1_amend_procurement_contract",
       "file": "oracle/test_tc1_amend_procurement_contract.py",
       "path": "Oracle Fusion/oracle",
@@ -51,15 +159,48 @@
       ],
       "steps": [
         "Sign in",
-        "Create the contract",
-        "Add an item line",
-        "Submit with a note to the approver",
-        "Find the contract in Manage Contracts",
+        "Create and submit contract",
         "Approve as the Contract Approver",
         "Open the approved contract as the Contract Manager",
         "Amend the contract"
       ],
-      "sha": "6f93c86e63644c921f77f94d732c2d3ef68c38d3"
+      "sha": "7fd7218549baf31f04b322bec57280d924d4e255"
+    },
+    {
+      "id": "oracle/test_tc20_create_purchase_order_manually.py::test_tc20_create_purchase_order_manually",
+      "file": "oracle/test_tc20_create_purchase_order_manually.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-20 Create Purchase Order Manually",
+      "description": "A purchase order created and submitted by the Buyer is listed in Manage Orders.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create the order with one line",
+        "Submit the order",
+        "Find the order in Manage Orders"
+      ],
+      "sha": "a0dd351e8d0dec3389d893954ab81b97ebbfdadd"
+    },
+    {
+      "id": "oracle/test_tc28_submit_requisition_for_approval.py::test_tc28_submit_requisition_for_approval",
+      "file": "oracle/test_tc28_submit_requisition_for_approval.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-28 Submit Requisition For Approval",
+      "description": "A requisition that needs approval lists its approver once submitted.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit the requisition",
+        "Open the requisition",
+        "Review the approvers"
+      ],
+      "sha": "a7914a281155912fcb73122f3e8a58eb3b80e851"
     },
     {
       "id": "oracle/test_tc2_amend_purchase_order.py::test_tc2_amend_purchase_order",
@@ -197,17 +338,12 @@
       ],
       "steps": [
         "Sign in",
-        "Create the negotiation from the template",
-        "Overview: title and close date",
-        "Lines: add a line",
-        "Requirements and Contract Terms",
-        "Suppliers: add the supplier",
-        "Publish",
+        "Create and publish negotiation",
         "Find the negotiation and wait until it is Active",
         "Cancel the negotiation",
         "Check the negotiation is Canceled"
       ],
-      "sha": "8a59101a1783ab3191c773848f1e953f7a3099fb"
+      "sha": "9e2b958338ff57d7a37dea1fdf317f54781e52f7"
     },
     {
       "id": "tests/test_create_sales_order.py::test_create_sales_order",

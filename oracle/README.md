@@ -6,15 +6,26 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 
 | File | qTest case | Roles | State |
 |---|---|---|---|
-| `test_tc1_amend_procurement_contract.py` | TC-1 Amend Procurement Contract | Contract Manager, Contract Approver | Passing (standalone, ~4 min) |
-| `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (standalone, ~4 min) |
-| `test_tc3_approve_purchase_requisition.py` | TC-3 Approve Purchase Requisition | Requester, Requisition Approver | Passing (standalone, ~4 min) |
-| `test_tc4_auto_approve_requisition.py` | TC-4 Auto-Approve Requisition Under Approval Limits | Requester | Passing (standalone, ~2 min) |
-| `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (standalone, ~2 min) |
-| `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (standalone, ~4 min) |
-| `test_tc10_create_ad_hoc_payment.py` | TC-10 Create Ad Hoc Payment | Cash Manager (PHILIP.CAWLEY) | Passing (standalone, ~1.5 min) |
-| `test_tc8_cancel_requisition_before_approval.py` | TC-8 Cancel Requisition Before Approval | Requester | Passing (standalone, ~2 min) |
-| `test_tc9_cancel_sourcing_negotiation.py` | TC-9 Cancel Sourcing Negotiation | Category Manager | Passing (standalone, 3-7 min; waits for approval) |
+| `test_tc1_amend_procurement_contract.py` | TC-1 Amend Procurement Contract | Contract Manager, Contract Approver | Passing (~4-5 min) |
+| `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (~4-10 min; waits for approval) |
+| `test_tc3_approve_purchase_requisition.py` | TC-3 Approve Purchase Requisition | Requester, Requisition Approver | Passing (~4 min) |
+| `test_tc4_auto_approve_requisition.py` | TC-4 Auto-Approve Requisition Under Approval Limits | Requester | Passing (~2 min) |
+| (none) | TC-5 Auto-Create Purchase Order From Approved Requisition | Requester, Buyer | Blocked by the pod's setup (see below) |
+| `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (~2 min) |
+| `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (~4 min) |
+| `test_tc8_cancel_requisition_before_approval.py` | TC-8 Cancel Requisition Before Approval | Requester | Passing (~2 min) |
+| `test_tc9_cancel_sourcing_negotiation.py` | TC-9 Cancel Sourcing Negotiation | Category Manager | Passing (3-7 min; waits for approval) |
+| `test_tc10_create_ad_hoc_payment.py` | TC-10 Create Ad Hoc Payment | Cash Manager | Passing (~1.5 min) |
+| `test_tc11_create_blanket_purchase_agreement.py` | TC-11 Create Blanket Purchase Agreement | Buyer | Passing (~1.5 min) |
+| `test_tc12_create_contract_purchase_agreement.py` | TC-12 Create Contract Purchase Agreement | Buyer | Passing (~1.5 min) |
+| `test_tc13_create_procurement_contract.py` | TC-13 Create Procurement Contract | Contract Manager | Passing (~3 min) |
+| `test_tc15_create_requisition_from_catalog_item.py` | TC-15 Create Requisition From Catalog Item | Requester | Passing (~2.5 min) |
+| `test_tc17_create_noncatalog_requisition.py` | TC-17 Create Noncatalog Requisition | Requester | Passing (~1.5 min) |
+| `test_tc18_create_sourcing_negotiation.py` | TC-18 Create Sourcing Negotiation | Category Manager | Passing (~3 min) |
+| `test_tc20_create_purchase_order_manually.py` | TC-20 Create Purchase Order Manually | Buyer | Passing (~2.5 min) |
+| `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
+
+All times are standalone runs on the demo pod.
 
 ## Run
 
@@ -88,6 +99,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
     flow instead.
   - Left on the pod: 204462 in Calvin Roth's Process Requisitions queue and
     draft 204463 (saved for later).
+- TC-17's qTest steps use More Actions > Enter Requisition Line; this pod's
+  Redwood page has Create Noncatalog Request with the same fields. Its
+  category list shows a code before the name ("204.54 Laptops").
+- On a headless 1024 or 1280 px wide browser the PO Lines cells all stay
+  editable; a NotSteerable on the Description cell seen on a narrower
+  headed Windows browser could not be reproduced here.
 - A requisition cancelled within seconds of Submit (before Fusion starts the
   approval) silently stays Pending approval; TC-8 retries the cancel.
 - Orders and change orders for the Buyer approve automatically within about

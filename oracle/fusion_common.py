@@ -22,7 +22,7 @@ import os
 import re
 import time
 
-from tricentis_automation import Secret, TBoxError
+from tricentis_automation import Secret
 from tricentis_automation.oracle_fusion import OracleFusion
 
 DEFAULT_APP_URL = (
@@ -120,13 +120,9 @@ def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None) -
     fusion.navigate("Worklist")
     fusion.wait_ready()
     loaded = time.monotonic() + 90
-    while True:  # the task list loads after the page ("Tasklist is loading...")
-        try:
-            fusion.read("Search")
-            break
-        except TBoxError:
-            assert time.monotonic() < loaded, "The worklist did not load"
-            time.sleep(3)
+    while "Tasklist is loading" in _page_text(tb):  # the task list loads after the page
+        assert time.monotonic() < loaded, "The worklist did not load"
+        time.sleep(3)
     deadline = time.monotonic() + timeout_s
     while True:
         fusion.search("Search", search)
@@ -222,13 +218,12 @@ def submit(tb, fusion, expected: str | tuple[str, ...], label: str = "Submit") -
     guard_native_alerts(tb)
     tb.web.page(title="*").button(text=label, tag="A", visible=True).click()
     deadline = time.monotonic() + 60
+    page = tb.web.page(title="*")
     while time.monotonic() < deadline:
         time.sleep(2)
-        try:
-            dialog = fusion.dialog()
-            alerts = guarded_alerts(tb)
-        except TBoxError:  # the page is reloading
-            continue
+        # Counting does not fail when nothing matches, so a passed run shows no failed steps.
+        dialog = fusion.dialog() if page.element(css='[id$="::msgDlg"]', visible=True).count() else None
+        alerts = guarded_alerts(tb)
         if dialog:
             texts = (expected,) if isinstance(expected, str) else expected
             assert any(t in dialog.body_text for t in texts), f"Unexpected confirmation: {dialog.body_text!r}"
@@ -444,3 +439,269 @@ def requisition_approver(tb, fusion, number: str, timeout_s: int = 300) -> str:
         page.javascript("location.reload(); return 1")
         time.sleep(3)
         fusion.wait_ready()
+
+
+def page_heading(tb) -> str:
+    """The h1 headings of the current page, joined (ADF trains show the step here)."""
+    return tb.web.page(title="*").javascript(
+        "return [...document.querySelectorAll('h1')].map(e => e.innerText.trim()).filter(Boolean).join(' | ')"
+    )
+
+
+# Sourcing negotiations (Procurement > Negotiations)
+
+
+def _negotiation_next(tb, fusion, step: str) -> None:
+    fusion.click_action("Next")
+    fusion.wait_ready()
+    assert step in page_heading(tb), f"Not on {step}: {page_heading(tb)!r}"
+
+
+def create_and_publish_negotiation(
+    tb, fusion, template: str, title: str, close_after_days: str, line: dict, supplier: str, supplier_email: str
+) -> str:
+    """Create a negotiation from `template`, add a line and a supplier, publish it; return its number."""
+    with tb.group("Create the negotiation from the template"):
+        fusion.navigate("Procurement > Negotiations")
+        fusion.open_task("Create Negotiation")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Create Negotiation", dialog
+        fusion.select_lov("Negotiation Template", template)
+        assert fusion.read("Negotiation Template") == template
+        fusion.click_action("Create")
+        fusion.wait_ready()
+        match = re.search(r"Edit Negotiation: \w+ (\d+)", fusion.page_title())
+        assert match, fusion.page_title()
+        number = match.group(1)
+
+    with tb.group("Overview: title and close date"):
+        fusion.fill("Title", title)
+        tb.web.page(title="*").radio(
+            business_params={"AssociatedLabel": "Days after open date"}, visible=True
+        ).click()
+        fusion.wait_ready()
+        fusion.fill("Close Date: Days After Open Date", close_after_days)
+        fusion.wait_ready()
+        assert fusion.read("Title") == title
+        assert fusion.read("Close Date: Days After Open Date") == close_after_days
+        _negotiation_next(tb, fusion, "): Lines")
+
+    with tb.group("Lines: add a line"):
+        lines = fusion.table("Lines")
+        before = lines.row_count()
+        fusion.click_menu("Lines > Actions > Add Line")
+        fusion.wait_ready()
+        assert lines.row_count() == before + 1, lines.rows()
+        row = str(before + 1)
+        for column, value in line.items():
+            lines.edit_cell(row, column, value)
+            fusion.wait_ready()
+        record = lines.record_at(before + 1)
+        for column, value in line.items():
+            assert record[column] == value, (column, record)
+        assert not fusion.errors(), fusion.errors()
+        _negotiation_next(tb, fusion, "): Requirements")
+
+    with tb.group("Requirements and Contract Terms"):
+        _negotiation_next(tb, fusion, "): Contract Terms")
+        _negotiation_next(tb, fusion, "): Suppliers")
+
+    with tb.group("Suppliers: add the supplier"):
+        suppliers = fusion.table("Suppliers")
+        before = suppliers.row_count()
+        suppliers.add_row()
+        fusion.wait_ready()
+        assert suppliers.row_count() == before + 1, suppliers.rows()
+        suppliers.edit_cell("1", "Supplier", supplier)
+        fusion.wait_ready()
+        suppliers.edit_cell("1", "Additional Email", supplier_email)
+        fusion.wait_ready()
+        record = suppliers.record_at(1)
+        assert record["Supplier"] == supplier and record["Additional Email"] == supplier_email, record
+        assert record["Supplier Site"], f"Supplier Site did not default: {record}"
+        _negotiation_next(tb, fusion, "): Cover Page")
+        _negotiation_next(tb, fusion, "Review Negotiation")
+        assert title in _page_text(tb), f"Review does not show Title {title!r}"
+
+    with tb.group("Publish"):
+        submit(
+            tb,
+            fusion,
+            (f"Negotiation {number} was submitted for approval.", f"Negotiation {number} was published"),
+            label="Publish",
+        )
+    return number
+
+
+def search_negotiation(fusion, number: str) -> dict:
+    """Search Manage Negotiations (already open) for the negotiation; return its row."""
+    fusion.expand_section("Search")
+    fusion.fill("Negotiation", number)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    return fusion.table("Search Results").row_where({"Negotiation": number}).values
+
+
+def open_manage_negotiations(fusion) -> None:
+    fusion.navigate("Procurement > Negotiations")
+    fusion.open_task("Manage Negotiations")
+    fusion.wait_ready()
+
+
+# Procurement contracts (Contract Management > Contracts)
+
+
+def open_contracts(fusion) -> None:
+    fusion.navigate("nv_itemNode_contract_management_contracts")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith("Contracts"), fusion.page_title()
+
+
+def search_contract(fusion, number: str) -> dict:
+    """Search Manage Contracts for the contract; return its row."""
+    fusion.open_task("Manage Contracts")
+    fusion.wait_ready()
+    fusion.fill("Number", number)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    return fusion.table().row_where({"Number": number}).values
+
+
+def create_and_submit_contract(
+    tb, fusion, contract_type: str, item_master: str, party: str, item: str, note: str
+) -> str:
+    """Create a contract with one item line and submit it for approval; return its number.
+
+    Ends in Manage Contracts with the contract found and Pending approval.
+    """
+    with tb.group("Create the contract"):
+        open_contracts(fusion)
+        fusion.open_task("Create Contract")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Create Contract", dialog
+        fusion.select_lov("Type", contract_type)
+        fusion.select_lov("Item Master", item_master)
+        fusion.select_lov("Primary Party", party)
+        assert fusion.read("Type") == contract_type
+        assert fusion.read("Item Master") == item_master
+        assert fusion.read("Primary Party").startswith(party), fusion.read("Primary Party")
+        assert fusion.read("Business Unit"), "Business Unit is empty"
+        fusion.confirm_dialog("Save and Continue")
+        fusion.wait_ready()
+        match = re.search(r"Edit Contract: (\d+), Version 1", page_heading(tb))
+        assert match, page_heading(tb)
+        number = match.group(1)
+
+    with tb.group("Add an item line"):
+        fusion.open_tab("Lines")
+        fusion.click_action("Create")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Create Line", dialog
+        fusion.select("Type", "Item")
+        fusion.fill("Name", item)
+        assert fusion.read("Name") == item
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+        record = fusion.table("Lines").record_at(1)
+        assert record["Type"] == "Item" and record["Name"] == item, record
+        assert not fusion.errors(), fusion.errors()
+
+    with tb.group("Submit with a note to the approver"):
+        fusion.click_action("Submit")
+        fusion.wait_ready()
+        fusion.fill("Note to Approver", note)
+        assert fusion.read("Note to Approver") == note
+        tb.web.page(title="*").button(text="Submit", tag="A", visible=True).click()
+        fusion.wait_ready()
+        assert fusion.table("Lines").record_at(1)["Status"] == "Pending approval"
+
+    with tb.group("Find the contract in Manage Contracts"):
+        fusion.click_action("Cancel")
+        fusion.wait_ready()
+        row = search_contract(fusion, number)
+        assert row["Status"] == "Pending approval", row
+        assert row["Primary Party Name"].startswith(party), row
+    return number
+
+
+# Purchase agreements (Procurement > Purchase Agreements)
+
+
+def create_agreement(fusion, style: str, supplier: str) -> str:
+    """Create an agreement of `style` for `supplier` from Create Agreement; return its number."""
+    fusion.navigate("Procurement > Purchase Agreements")
+    assert fusion.page_title().startswith("Overview - Purchase Agreements"), fusion.page_title()
+    fusion.open_task("Create Agreement")
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Create Agreement", dialog
+    fusion.select_lov("Style", style)
+    fusion.select_lov("Supplier", supplier)
+    assert fusion.read("Style") == style
+    assert fusion.read("Supplier") == supplier
+    assert fusion.read("Supplier Site"), "Supplier Site did not default"
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    match = re.search(rf"Edit Document \({re.escape(style)}\): (\d+)", fusion.page_title())
+    assert match, fusion.page_title()
+    assert fusion.read("Supplier") == supplier
+    return match.group(1)
+
+
+def search_agreement(fusion, number: str, supplier: str) -> dict:
+    """Search Manage Agreements by supplier and number; return the result row."""
+    fusion.navigate("Procurement > Purchase Agreements")
+    fusion.open_task("Manage Agreements")
+    fusion.wait_ready()
+    fusion.expand_section("Search")
+    fusion.select_lov("Supplier", supplier)
+    fusion.fill("Agreement", number)
+    fusion.click_action("Search > Search")
+    fusion.wait_ready()
+    row = fusion.table("Headers: Search Results").row_where({"Agreement": number}).values
+    assert row["Supplier"] == supplier, row
+    return row
+
+
+def submit_cart(tb, fusion) -> str:
+    """Submit the cart's requisition and wait until it is listed on the home page; return its number."""
+    fusion.open_tab("Cart")
+    fusion.wait_ready()
+    text = _page_text(tb)
+    match = re.search(r"Requisition (\d+)", text)
+    assert match, f"No requisition in the cart: {text[:300]!r}"
+    number = match.group(1)
+    guard_native_alerts(tb)
+    fusion.click_action("Submit")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not re.search(rf"(Pending approval|Approved) Requisition {number}", _page_text(tb)):
+        assert time.monotonic() < deadline, f"Requisition {number} not submitted; alerts {guarded_alerts(tb)}"
+        time.sleep(2)
+    return number
+
+
+def add_noncatalog_request(tb, fusion, description: str, category: str, quantity: str, uom: str, price: str, supplier: str) -> None:
+    """Fill Create Noncatalog Request and add the line to the cart."""
+    fusion.open_tab("Self Service Procurement")
+    fusion.wait_ready()
+    fusion.click_action("Create Noncatalog Request")
+    fusion.wait_ready()
+    assert fusion.page_title().startswith("Noncatalog Request"), fusion.page_title()
+    fusion.fill("Item Description", description)
+    fusion.select("Category", category)
+    fusion.fill("Quantity", quantity)
+    fusion.select("UOM", uom)
+    fusion.fill("Price", price)
+    fusion.select("Supplier", supplier)
+    fusion.wait_ready()
+    assert fusion.read("Item Description") == description, fusion.read("Item Description")
+    # The Redwood list can show a code before the name ("204.54 Laptops").
+    assert fusion.read("Category").endswith(category), fusion.read("Category")
+    assert fusion.read("Supplier") == supplier, fusion.read("Supplier")
+    assert fusion.read("Supplier Site"), "Supplier Site did not default"
+    assert amount(fusion.read("Price")) == float(price)
+    fusion.click_action("Add to Cart")
+    fusion.wait_ready()
+    fusion.open_tab("Cart")
+    fusion.wait_ready()
+    assert description in _page_text(tb), "The line is not in the cart"
