@@ -69,11 +69,25 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - Purchase requisitions: the tests never delete cart lines. A cart left by
   someone else is moved out with More Actions > Save for Later (it stays a
   Draft requisition).
-- TC-5 (auto-create PO from an approved requisition) is not in the suite
-  yet: an approved Dell 7440 requisition stayed Approved (not Ordered) for
-  10 minutes, so this pod does not create the order by itself for that
-  item. It needs a catalog item on an agreement set to create orders
-  automatically, or a buyer step (Process Requisitions).
+- TC-5 (auto-create PO from an approved requisition) is not in the suite:
+  it is blocked by the pod's setup, and no setup was changed.
+  - The catalog laptops and paper towels are sourced from Inventory
+    (Seattle), so their requisitions never become purchase orders
+    (requisition 204461 stayed Approved).
+  - A non-catalog request for Midtown Computer Supplies (requisition
+    204462) picks up contract purchase agreement 52291, which has automatic
+    sourcing and automatic order generation on, and buyer Calvin Roth.
+    Generate Orders runs and skips the line; Process Requisitions shows
+    "The requisition line wasn't processed into a purchase order because the
+    price isn't negotiated."
+  - The requester cannot mark a price as negotiated: neither the noncatalog
+    request form nor Edit Line Details has the option.
+  - TC-5 needs a catalog item on a blanket purchase agreement (negotiated
+    prices) with automatic order generation, or the Negotiated option for
+    requesters. A buyer step in Process Requisitions would make it TC-25's
+    flow instead.
+  - Left on the pod: 204462 in Calvin Roth's Process Requisitions queue and
+    draft 204463 (saved for later).
 - A requisition cancelled within seconds of Submit (before Fusion starts the
   approval) silently stays Pending approval; TC-8 retries the cancel.
 - Orders and change orders for the Buyer approve automatically within about
