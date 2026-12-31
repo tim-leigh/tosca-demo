@@ -630,6 +630,22 @@
       "sha": "80d63333d9d1822567b6466d7edeb60defd844ec"
     },
     {
+      "id": "oracle/test_tc40_assign_resources_to_project_tasks.py::test_tc40_assign_resources_to_project_tasks",
+      "file": "oracle/test_tc40_assign_resources_to_project_tasks.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-40 Assign resources to project tasks",
+      "description": "Tasks with labor resources and milestones are saved in a new project's plan.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Save the plan and review it"
+      ],
+      "sha": "52b22183d456ddb7f921a307d085f9a066627e11"
+    },
+    {
       "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
       "file": "oracle/test_tc4_auto_approve_requisition.py",
       "path": "Oracle Fusion/oracle",

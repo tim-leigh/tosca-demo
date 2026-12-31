@@ -56,6 +56,7 @@ DEFAULT_USERS.update(
         "SALES_REPRESENTATIVE": "CINDY.COCHRAN",  # alternates: LISA.JONES, ALAN.REED
         "CHANNEL_OPERATIONS_MANAGER": "BILL.CROSS",  # alternates: ROBIN.MARLOW, PORTER.ADAMS
         "PROJECT_MANAGER": "AMY.MARLIN",  # alternates: ALAN.JAMES, MARY.WHITAKER
+        "LINE_MANAGER": "DONALD.GRAY",  # Amy Marlin's manager; approves her time cards
     }
 )
 
@@ -1620,6 +1621,217 @@ def assign_partner_territories(tb, fusion) -> None:
         assert time.monotonic() < deadline, "The territory assignment did not finish"
         time.sleep(2)
     assert not fusion.errors(), fusion.errors()
+
+
+# Time cards (Me > Time and Absences; the Redwood time card grid)
+
+_TIMECARD_CELL_JS = """
+const grid = document.getElementById('timecard-datagrid');
+const norm = s => s.replace(/\\s+/g, ' ').replace(/ \\*$/, '').trim();
+const leaves = Array.from(grid.querySelectorAll('*')).filter(e => e.offsetParent && e.children.length === 0);
+const head = leaves.find(e => norm(e.textContent) === COLUMN);
+const rowHead = leaves.find(e => norm(e.textContent) === String(ROW) && e.getBoundingClientRect().left < 30);
+if (!head || !rowHead) return '';
+const h = head.getBoundingClientRect(), r = rowHead.getBoundingClientRect();
+const el = document.elementFromPoint(h.left + h.width / 2, r.top + r.height / 2);
+const cell = el && el.closest('.oj-datagrid-cell');
+return cell ? cell.id : '';
+"""
+_TIMECARD_EDITOR_JS = """
+document.querySelectorAll('[data-tbx="tc-edit"]').forEach(e => e.removeAttribute('data-tbx'));
+const input = Array.from(document.querySelectorAll('#timecard-datagrid input')).find(
+  e => e.offsetParent && !e.id.startsWith('oj-searchselect-filter'));
+if (!input) return '';
+const editor = input.closest('oj-select-single') || input;
+editor.setAttribute('data-tbx', 'tc-edit');
+return editor.tagName;
+"""
+
+
+def timecard_cell(tb, column: str, row: int = 1) -> str:
+    """Text of a time card grid cell, by column header (e.g. "Project", "Monday, January 05")."""
+    page = tb.web.page(title="*")
+    cell = page.javascript(f"const COLUMN={json.dumps(column)}, ROW={row};" + _TIMECARD_CELL_JS)
+    assert cell, f"No time card cell {column!r} in row {row}"
+    return page.javascript(f"return document.getElementById({json.dumps(cell)}).textContent.trim()")
+
+
+def timecard_enter(tb, column: str, value: str, row: int = 1, search: str | None = None) -> None:
+    """Enter `value` in a time card grid cell; list cells search `search` (default: value) and pick value."""
+    page = tb.web.page(title="*")
+    cell = page.javascript(f"const COLUMN={json.dumps(column)}, ROW={row};" + _TIMECARD_CELL_JS)
+    assert cell, f"No time card cell {column!r} in row {row}"
+    page.element(css=f"#{cell}").double_click()
+    time.sleep(1)
+    editor = page.javascript(_TIMECARD_EDITOR_JS)
+    assert editor, f"{column}: no editor opened"
+    if editor != "OJ-SELECT-SINGLE":
+        page.element(css='[data-tbx="tc-edit"]', visible=True).input(value, then="TAB")
+        time.sleep(1)
+        return
+    page.element(css='[data-tbx="tc-edit"] input', visible=True, index=1).input(search or value)
+    deadline = time.monotonic() + 30
+    while True:
+        options = page.element(css=_RW_OPTION, visible=True)
+        texts = [page.element(css=_RW_OPTION, visible=True, index=i).read().strip() for i in range(1, options.count() + 1)]
+        if value in texts:
+            page.element(css=_RW_OPTION, visible=True, index=texts.index(value) + 1).click()
+            time.sleep(1)
+            return
+        assert time.monotonic() < deadline, f"{column}: no option {value!r} in {texts}"
+        time.sleep(1)
+
+
+def open_time_and_absences(tb, fusion) -> None:
+    fusion.go_home()
+    fusion.wait_ready()
+    fusion.navigate("Me > Time and Absences")
+    fusion.wait_ready()
+
+
+def add_time_card(tb, fusion, day: str) -> str:
+    """Open a new time card for the period that holds `day` (m/d/yy); return the period text."""
+    open_time_and_absences(tb, fusion)
+    fusion.click_action("Add Time Card")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    deadline = time.monotonic() + 60
+    while "Time card period" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+    rw_input(page, "Date", day, then="TAB")
+    time.sleep(2)
+    found = re.search(r"Period (\d+/\d+/\d+ - \d+/\d+/\d+)", _page_text(tb))
+    assert found, _page_text(tb)[:300]
+    page.button(text="Add", visible=True).click()
+    fusion.wait_ready()
+    start, end = found.group(1).split(" - ")
+    deadline = time.monotonic() + 60
+    while f"Time Card Period {start} to {end}" not in _page_text(tb):
+        assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:300]
+        time.sleep(2)
+    return found.group(1)
+
+
+def submit_time_card(tb, fusion) -> None:
+    """Submit the open time card; fail with Fusion's messages if it is refused."""
+    page = tb.web.page(title="*")
+    page.button(text="Submit", visible=True).click()
+    deadline = time.monotonic() + 90
+    while "Time Card Period" in _page_text(tb):
+        assert not fusion.errors(), fusion.errors()
+        assert time.monotonic() < deadline, "The time card was not submitted"
+        time.sleep(2)
+
+
+# Projects (Projects > Project Financial Management)
+
+def create_financial_project(tb, fusion, name: str, number: str, start: str, finish: str,
+                             template: str, manager: str) -> None:
+    """Create a project from `template` (Manage Projects > Create); leave its Financial Project Plan open."""
+    fusion.go_home()
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    page.link(id="groupNode_projects").click()
+    time.sleep(1)
+    page.link(id="itemNode_projects_projects_0").click()  # Project Financial Management
+    fusion.wait_ready()
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    fusion.select("Source Template", template)
+    fusion.wait_ready()
+    fusion.fill("Project Name", name)
+    fusion.fill("Project Number", number)
+    fusion.set_date("Project Start Date", start)
+    fusion.set_date("Project Finish Date", finish)
+    fusion.wait_ready()
+    fusion.select_lov("Project Manager", manager)
+    fusion.wait_ready()
+    assert (fusion.read("Project Start Date"), fusion.read("Project Finish Date")) == (start, finish)
+    assert fusion.read("Project Manager") == manager, fusion.read("Project Manager")
+    page.button(text="Save and Continue", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 90
+    while not fusion.page_title().startswith("Manage Financial Project Plan"):
+        assert not fusion.errors(), fusion.errors()
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+    plan = fusion.table("Manage Project Plan")
+    assert plan.record_at(1)["Task Name"] == name, plan.record_at(1)
+
+
+def _plan_rows(fusion) -> list[dict]:
+    plan = fusion.table("Manage Project Plan")
+    return [plan.record_at(i) for i in range(1, plan.row_count() + 1)]
+
+
+def add_plan_task(tb, fusion, kind: str, after: str, number: str, name: str, start: str, finish: str) -> None:
+    """Create Task > `kind` ("Subtask", "Peer Task", "Milestone as Peer", ...) next to the row `after`; fill it in."""
+    page = tb.web.page(title="*")
+    fusion.table("Manage Project Plan").click_row(after)
+    time.sleep(1)
+    fusion.click_action("Create Task")
+    time.sleep(1)
+    items = '[role="menuitem"]'
+    texts = [page.element(css=items, visible=True, index=i).read().strip()
+             for i in range(1, page.element(css=items, visible=True).count() + 1)]
+    assert kind in texts, texts
+    page.element(css=items, visible=True, index=texts.index(kind) + 1).click()
+    fusion.wait_ready()
+    blank = [i for i, r in enumerate(_plan_rows(fusion), 1) if not r["Task Number"]]
+    assert len(blank) == 1, f"Expected one new plan row, found {blank}"
+    row = str(blank[0])
+    plan = fusion.table("Manage Project Plan")
+    plan.edit_cell(row, "Task Number", number)
+    plan.edit_cell(row, "Task Name", name)
+    if not kind.startswith("Milestone"):  # a milestone's start follows its finish
+        plan.edit_cell(row, "Planned Start Date", start)
+    plan.edit_cell(row, "Planned Finish Date", finish)
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    record = fusion.table("Manage Project Plan").record_at(int(row))
+    assert (record["Task Number"], record["Task Name"], record["Planned Start Date"], record["Planned Finish Date"]) == (
+        number, name, start, finish), record
+
+
+def _open_task_resources(fusion, task: str) -> None:
+    plan = fusion.table("Manage Project Plan")
+    plan.click_cell(str(plan.find(task).row), "Resources")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    if dialog and dialog.title == "Warning":  # "Changes to the project plan will be saved"
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title.startswith("Manage Resources"), dialog
+
+
+def assign_task_resource(tb, fusion, task: str, resource: str, quantity: str) -> None:
+    """Assign the labor resource `resource` with `quantity` planned hours to plan task `task`."""
+    _open_task_resources(fusion, task)
+    resources = fusion.table("Resources")
+    if resources.record_at(1)["Resource"]:  # the dialog offers one blank row for a task without resources
+        fusion.confirm_dialog("Assign Planning Resource")
+        fusion.wait_ready()
+    resources = fusion.table("Resources")
+    row = next(i for i in range(1, resources.row_count() + 1) if not resources.record_at(i)["Resource"])
+    resources.edit_cell(str(row), "Resource", resource)
+    resources.edit_cell(str(row), "Quantity > Planned", quantity)
+    fusion.wait_ready()
+    assert fusion.table("Resources").record_at(row)["Resource"] == resource
+    fusion.confirm_dialog("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+
+
+def task_resources(tb, fusion, task: str) -> list[str]:
+    """The resources assigned to plan task `task` (reads Manage Resources, then cancels it)."""
+    _open_task_resources(fusion, task)
+    resources = fusion.table("Resources")
+    names = [resources.record_at(i)["Resource"] for i in range(1, resources.row_count() + 1)]
+    fusion.confirm_dialog("Cancel")
+    fusion.wait_ready()
+    return [n for n in names if n]
 
 
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)
