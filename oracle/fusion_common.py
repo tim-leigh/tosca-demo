@@ -52,6 +52,10 @@ DEFAULT_USERS.update(
         "CONTRACT_MANAGER": "CALVIN.ROTH",  # Procurement Manager; alternate: LAURA.PETROVA
         "CONTRACT_APPROVER": "KYLE.HUTCHINS",  # contract approvals are routed to him
         "REQUISITION_APPROVER": "TIFFANY.IRVING",  # requisitions over the limit are routed to her
+        "EXPENSE_APPROVER": "ANITA.KENNEDY",  # Casey's expense reports and cash advances are routed to her
+        "SALES_REPRESENTATIVE": "CINDY.COCHRAN",  # alternates: LISA.JONES, ALAN.REED
+        "CHANNEL_OPERATIONS_MANAGER": "BILL.CROSS",  # alternates: ROBIN.MARLOW, PORTER.ADAMS
+        "PROJECT_MANAGER": "AMY.MARLIN",  # alternates: ALAN.JAMES, MARY.WHITAKER
     }
 )
 
@@ -260,6 +264,18 @@ def refresh_until(fusion, what: str, done, timeout_s: int | None = None) -> None
         time.sleep(10)
         fusion.click_action("Refresh")
         fusion.wait_ready()
+
+
+def wait_for_status(what: str, read, expected: str, timeout_s: int | None = None, every_s: int = 20) -> None:
+    """Call `read()` until it returns `expected`; fail with the last status seen."""
+    timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_APPROVAL_TIMEOUT_S", "600"))
+    deadline = time.monotonic() + timeout_s
+    while True:
+        status = read()
+        if status == expected:
+            return
+        assert time.monotonic() < deadline, f"{what} is {status!r}, not {expected!r}, after {timeout_s} s"
+        time.sleep(every_s)
 
 
 # Purchase orders (Procurement > Purchase Orders)
@@ -1268,6 +1284,190 @@ def pdf_contains(path: str, text: str) -> bool:
         except zlib.error:
             continue
     return False
+
+
+# Expenses (Me > Expenses)
+
+def open_expenses(tb, fusion) -> None:
+    """Open the Travel and Expenses work area."""
+    fusion.go_home()
+    fusion.wait_ready()
+    fusion.navigate("Me > Expenses")
+    fusion.wait_ready()
+    # The work area reopens the panel used last; sdi1 is the Expenses overview.
+    tb.web.page(title="*").element(css='a[id$=":sdi1::disAcr"]', visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Available Expense Items" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+
+
+def create_expense_report(tb, fusion, description: str, amount_usd: str, expense_type: str = "Conference",
+                          location: str = "India") -> str:
+    """Create an expense item, add it to a new report (Purpose = description), save; return the report number."""
+    page = tb.web.page(title="*")
+    with tb.group(f"Create the {expense_type} expense item {description}"):
+        open_expenses(tb, fusion)
+        fusion.click_action("Create Item")
+        fusion.wait_ready()
+        fusion.select("Type", expense_type)
+        fusion.wait_ready()
+        fusion.select_lov("Expense Location", location)
+        fusion.fill("Amount", amount_usd)
+        fusion.wait_ready()
+        fusion.fill("Description", description)
+        fusion.wait_ready()
+        assert fusion.read("Type") == expense_type and fusion.read("Expense Location") == location
+        assert amount(fusion.read("Amount")) == float(amount_usd), fusion.read("Amount")
+        assert "USD" in fusion.read("Currency"), fusion.read("Currency")
+
+    with tb.group("Add the item to a new expense report and save it"):
+        page.button(text="Add to Report", visible=True, index=1).click()
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        if dialog and "Duplicate Expenses" in dialog.body_text:  # same type, date and amount as an earlier run
+            fusion.confirm_dialog("Keep these expenses")
+            fusion.wait_ready()
+        fusion.fill("Purpose", description)
+        fusion.wait_ready()
+        page.button(text="Save", visible=True, index=1).click()
+        fusion.wait_ready()
+        deadline = time.monotonic() + 60
+        while True:
+            found = re.search(r"Expense Report: (\d+)", _page_text(tb))
+            if found:
+                break
+            assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:300]
+            time.sleep(1)
+        assert fusion.read("Purpose") == description, fusion.read("Purpose")
+        return found.group(1)
+
+
+def submit_expense_report(tb, fusion, report: str) -> None:
+    """Accept the expense policy on the open report and submit it; check it is Pending Approval."""
+    page = tb.web.page(title="*")
+    with tb.group(f"Submit expense report {report}"):
+        assert f"Expense Report: {report}" in _page_text(tb)
+        page.element(css='input[id$=":sbc1::content"]', visible=True).click()  # "I have read and accept the ... policies"
+        fusion.wait_ready()
+        page.button(text="Submit", visible=True, index=1).click()
+        fusion.wait_ready()
+        deadline = time.monotonic() + 60
+        while not re.search(rf"Pending Approval {report}", _page_text(tb)):
+            assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:500]
+            time.sleep(2)
+
+
+def expense_approver(tb, fusion, number: str, timeout_s: int = 300) -> str:
+    """The approver an expense report or cash advance is assigned to (Worklist > Initiated Tasks > View Approvals)."""
+    fusion.navigate("Worklist")
+    fusion.wait_ready()
+    if fusion.dialog():  # "You have not saved your changes" from a read-only report page
+        fusion.confirm_dialog("Yes")
+        fusion.wait_ready()
+    loaded = time.monotonic() + 90
+    while "Tasklist is loading" in _page_text(tb):
+        assert time.monotonic() < loaded, "The worklist did not load"
+        time.sleep(3)
+    page = tb.web.page(title="*")
+    page.element(css='a[id$="tldc:ctb1::popEl"]', visible=True).click()  # the view switcher next to "My Tasks"
+    time.sleep(1)
+    views = 'div[id$="tldc:ctb1::popup"] tr'
+    for i in range(1, page.element(css=views, visible=True).count() + 1):
+        if page.element(css=views, visible=True, index=i).read().strip() == "Initiated Tasks":
+            page.element(css=views, visible=True, index=i).click()
+            break
+    fusion.wait_ready()
+    fusion.select("Status", "Any")
+    fusion.wait_ready()
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.search("Search", number)
+        fusion.wait_ready()
+        tasks = fusion.table("Main Task List")
+        if tasks.row_count():
+            break
+        assert time.monotonic() < deadline, f"No approval task for {number} after {timeout_s} s"
+        time.sleep(15)
+    hit = tasks.find(number)
+    title = hit.cells[1]
+    tasks.click_cell(str(hit.row), "Title")
+    task_page = tb.web.page(title=title[:40] + "*")
+    fusion.wait_ready()
+    if title.startswith("Expense Report"):
+        fusion.click_action("View Approvals")
+    else:  # cash advance tasks keep it in the Actions menu
+        fusion.click_menu("Actions > View Approvals")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog, "No approvals dialog"
+    fusion.confirm_dialog("OK")
+    task_page.close_tab()
+    tb.web.page(title="Worklist*")
+    found = re.search(r"Assigned to (.+?) \d+/\d+/\d+", dialog.body_text)
+    assert found, dialog.body_text
+    return found.group(1)
+
+
+def expense_report_status(tb, fusion, report: str) -> str:
+    """Report Status of `report` on Manage Expense Reports (Expenses > Expense Reports > See All)."""
+    open_expenses(tb, fusion)
+    tb.web.page(title="*").link(text="See All", visible=True).click()
+    fusion.wait_ready()
+    results = fusion.table("Search Results")
+    row = results.row_where({"Report Number": report}).values
+    fusion.click_action("Done")
+    fusion.wait_ready()
+    return row["Report Status"]
+
+
+def request_cash_advance(tb, fusion, amount_usd: str, purpose: str, start: str, end: str) -> str:
+    """Request and submit a Travel cash advance; return its number (ADV...)."""
+    page = tb.web.page(title="*")
+    with tb.group(f"Request a {amount_usd} USD travel cash advance"):
+        open_expenses(tb, fusion)
+        page.element(css='a[id$=":sdi2::disAcr"]', visible=True).click()  # the Cash Advances panel
+        fusion.wait_ready()
+        fusion.click_action("Request Cash Advance")
+        fusion.wait_ready()
+        fusion.fill("Advance Amount", amount_usd)
+        fusion.fill("Purpose", purpose)
+        fusion.select("Advance Type", "Travel")
+        fusion.set_date("Trip Start Date", start)
+        fusion.set_date("Trip End Date", end)
+        fusion.wait_ready()
+        assert amount(fusion.read("Advance Amount")) == float(amount_usd)
+        assert (fusion.read("Trip Start Date"), fusion.read("Trip End Date")) == (start, end)
+        assert not fusion.errors(), fusion.errors()
+
+    with tb.group("Submit the cash advance"):
+        page.button(text="Submit", visible=True, index=1).click()
+        fusion.wait_ready()
+        deadline = time.monotonic() + 60
+        while True:
+            found = re.search(rf"(ADV\d+) - {re.escape(purpose)}", _page_text(tb))
+            if found:
+                return found.group(1)
+            assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:500]
+            time.sleep(2)
+
+
+def cash_advance_status(tb, fusion, advance: str) -> str:
+    """Status of cash advance `advance` (Expenses > Cash Advances > See All)."""
+    page = tb.web.page(title="*")
+    open_expenses(tb, fusion)
+    page.element(css='a[id$=":sdi2::disAcr"]', visible=True).click()
+    fusion.wait_ready()
+    page.link(text="See All", visible=True).click()
+    fusion.wait_ready()
+    fusion.fill("Advance Number", advance)
+    fusion.select("Status", "")  # the default saved search shows Overdue advances only
+    fusion.wait_ready()
+    page.button(text="Search", visible=True, index=1).click()
+    fusion.wait_ready()
+    row = fusion.table("Search Results").row_where({"Advance Number": advance}).values
+    return row["Status"]
 
 
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)

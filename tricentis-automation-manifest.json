@@ -500,6 +500,25 @@
       "sha": "215816d414bd44449ebb059bd4da3547e927e1e5"
     },
     {
+      "id": "oracle/test_tc33_approve_expense.py::test_tc33_approve_expense",
+      "file": "oracle/test_tc33_approve_expense.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-33 Approve expense",
+      "description": "An expense report approved by the expense approver is Ready for payment.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Note the approver",
+        "Approve as the Expense Approver"
+      ],
+      "sha": "262ca655bf789647db301578c0bd25586176f81e"
+    },
+    {
       "id": "oracle/test_tc37_create_interorganization_transfer.py::test_tc37_create_interorganization_transfer",
       "file": "oracle/test_tc37_create_interorganization_transfer.py",
       "path": "Oracle Fusion/oracle",
@@ -514,6 +533,45 @@
         "Check the available quantity dropped by one"
       ],
       "sha": "20d0c4139062b5c643ea7c8389faa878666f4ddd"
+    },
+    {
+      "id": "oracle/test_tc38_cash_advances.py::test_tc38_cash_advances",
+      "file": "oracle/test_tc38_cash_advances.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-38 Cash Advances",
+      "description": "An approved travel cash advance moves on to Pending auditor approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Request cash advance",
+        "Note the approver",
+        "Approve as the Expense Approver",
+        "Check the advance is Pending auditor approval"
+      ],
+      "sha": "8b4abe65c3ab9385686dd35a3f8dfd4ef1a47115"
+    },
+    {
+      "id": "oracle/test_tc39_reject_expense.py::test_tc39_reject_expense",
+      "file": "oracle/test_tc39_reject_expense.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-39 Reject expense",
+      "description": "An expense report rejected by the expense approver is Rejected.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Note the approver",
+        "Reject as the Expense Approver",
+        "Check the report is Rejected"
+      ],
+      "sha": "30364be9dc91304995475cfb4e3cc2c424dc9ab8"
     },
     {
       "id": "oracle/test_tc3_approve_purchase_requisition.py::test_tc3_approve_purchase_requisition",

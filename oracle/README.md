@@ -38,7 +38,10 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc30_submit_supplier_registration.py` | TC-30 Submit Supplier Registration Request | Supplier Administrator | Passing (~2 min) |
 | `test_tc31_requisition_to_payment.py` | TC-31 Requisition to Payment | Requester, Requisition Approver, Buyer, Receiver, AP Specialist | Passing (~11 min) |
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
+| `test_tc33_approve_expense.py` | TC-33 Approve expense | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc37_create_interorganization_transfer.py` | TC-37 Create Interorganization Transfer | Inventory Manager | Passing (~2 min) |
+| `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
+| `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -58,8 +61,8 @@ Users, URL and password variables are described in `fusion_common.py`.
 On the demo pod `CASEY.BROWN` holds most roles (`CASEY.TULANE` is locked as
 inactive). The Cash Manager is `PHILIP.CAWLEY`, the Contract Manager
 `CALVIN.ROTH` (a Procurement Manager), and the approvers Fusion routes to
-are `KYLE.HUTCHINS` (contracts) and `TIFFANY.IRVING` (requisitions over the
-limit). Override one with
+are `KYLE.HUTCHINS` (contracts), `TIFFANY.IRVING` (requisitions over the
+limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
@@ -150,3 +153,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   so the test checks Seattle's available quantity, not Atlanta's expected
   shipments. The line drawer's Submit posts the line; Transfer All stays
   disabled.
+- **Expenses (TC-33, TC-38, TC-39).** CASEY.BROWN's expense items have no
+  Project Number or Task Number fields, so the reports are submitted without
+  the qTest project CD2001 / task 1.0. Casey's expense reports and cash
+  advances go to Anita Kennedy (`ANITA.KENNEDY`, Expense Approver). Reports
+  with the same type, date and amount as an earlier run raise a Duplicate
+  Expenses dialog; the tests answer Keep these expenses. TC-39 leaves out the
+  qTest clean-up step (delete the report and item): the tests never delete
+  data. The Expenses work area reopens the panel used last, so the helpers
+  open the Expenses panel first.
