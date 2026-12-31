@@ -519,6 +519,25 @@
       "sha": "262ca655bf789647db301578c0bd25586176f81e"
     },
     {
+      "id": "oracle/test_tc34_convert_lead_into_opportunity.py::test_tc34_convert_lead_into_opportunity",
+      "file": "oracle/test_tc34_convert_lead_into_opportunity.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-34 Convert Lead into Opportunity",
+      "description": "A converted qualified lead becomes an opportunity for the lead's account.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create lead",
+        "Find the lead",
+        "Convert the lead",
+        "Find the opportunity"
+      ],
+      "sha": "fe2a7497755272312cb8dae4c650cc3060659187"
+    },
+    {
       "id": "oracle/test_tc37_create_interorganization_transfer.py::test_tc37_create_interorganization_transfer",
       "file": "oracle/test_tc37_create_interorganization_transfer.py",
       "path": "Oracle Fusion/oracle",

@@ -1470,6 +1470,98 @@ def cash_advance_status(tb, fusion, advance: str) -> str:
     return row["Status"]
 
 
+# Sales (the Sales home page's app cards; Leads and Opportunities lists)
+
+def open_sales_app(tb, fusion, card: str, title: str) -> None:
+    """Open a Sales app from its card on the home page (e.g. "MKL_LEADS_CARD_0" for Leads)."""
+    fusion.go_home()
+    fusion.wait_ready()
+    tb.web.page(title="*").link(id=card).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not fusion.page_title().startswith(title):
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+
+
+def search_sales_list(tb, fusion, text: str) -> list[dict]:
+    """Clear the list's filters, search `text` and return the Results rows."""
+    page = tb.web.page(title="*")
+    while page.link(name="Delete Filter", visible=True).count():
+        page.link(name="Delete Filter", visible=True, index=1).click()
+        fusion.wait_ready()
+    page.element(css='input[id$=":ssf:itfindbox::content"]', visible=True).input(text, then="ENTER")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while True:
+        results = fusion.table("Results")
+        rows = [results.record_at(i) for i in range(1, results.row_count() + 1)]
+        if rows or time.monotonic() > deadline:
+            return rows
+        time.sleep(2)
+
+
+def create_lead(tb, fusion, name: str, account: str, product_group: str, city: str) -> None:
+    """Create a qualified lead with one product group line (quantity 1)."""
+    with tb.group(f"Create the lead {name}"):
+        open_sales_app(tb, fusion, "MKL_LEADS_CARD_0", "Leads")
+        fusion.click_action("Create Lead")
+        fusion.wait_ready()
+        fusion.fill("Lead Name", name)
+        fusion.select_lov("Existing Account", account)
+        fusion.wait_ready()
+        assert fusion.read("Product Type") == "Group", fusion.read("Product Type")
+        fusion.fill("Product Group", product_group)  # autocompletes on Tab
+        fusion.wait_ready()
+        fusion.fill("City", city)  # fills State and County from the geography
+        fusion.wait_ready()
+        assert fusion.read("Existing Account") == account and fusion.read("Product Group") == product_group
+        assert fusion.read("City") == city and fusion.read("Country") == "United States"
+        fusion.click_action("Qualify")
+        fusion.wait_ready()
+        assert "Status Qualified" in _page_text(tb), "The lead is not Qualified"
+        fusion.click_action("Save and Continue")
+        fusion.wait_ready()
+        assert f"Edit Lead: {name}" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+
+    with tb.group("Set the product quantity and save"):
+        products = fusion.table("Products")
+        assert products.record_at(1)["Name"] == product_group, products.record_at(1)
+        products.edit_cell("1", "Quantity", "1")
+        fusion.wait_ready()
+        assert fusion.table("Products").record_at(1)["Quantity"] == "1"
+        fusion.click_action("Save and Close")
+        fusion.wait_ready()
+        assert not fusion.errors(), fusion.errors()
+
+
+def convert_lead(tb, fusion, name: str) -> str:
+    """Convert the listed lead `name` (Actions > Convert > Submit); return the opportunity name."""
+    rows = search_sales_list(tb, fusion, name)
+    assert [r["Lead Name"] for r in rows] == [name], rows
+    fusion.table("Results").click_cell("1", "Actions")
+    time.sleep(1)
+    page = tb.web.page(title="*")
+    items = '[role="menuitem"]'
+    for i in range(1, page.element(css=items, visible=True).count() + 1):
+        if page.element(css=items, visible=True, index=i).read().strip() == "Convert":
+            page.element(css=items, visible=True, index=i).click()
+            break
+    else:
+        raise AssertionError("No Convert action for the lead")
+    fusion.wait_ready()
+    opportunity = fusion.read("Opportunity Name")
+    assert opportunity, "The Opportunity Name is not prefilled"
+    fusion.click_action("Submit")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Opportunity Name" in _page_text(tb):  # the Convert Lead panel is still open
+        assert time.monotonic() < deadline, fusion.errors() or "The Convert Lead panel did not close"
+        time.sleep(2)
+    assert not fusion.errors(), fusion.errors()
+    return opportunity
+
+
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)
 
 _RW_OPTION = 'li[role="row"], li[role="option"], li[role="gridcell"]'

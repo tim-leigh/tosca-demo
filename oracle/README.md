@@ -39,6 +39,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc31_requisition_to_payment.py` | TC-31 Requisition to Payment | Requester, Requisition Approver, Buyer, Receiver, AP Specialist | Passing (~11 min) |
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
 | `test_tc33_approve_expense.py` | TC-33 Approve expense | Employee, Expense Approver | Passing (~4 min) |
+| `test_tc34_convert_lead_into_opportunity.py` | TC-34 Convert Lead into Opportunity | Sales Representative | Passing (~2 min) |
 | `test_tc37_create_interorganization_transfer.py` | TC-37 Create Interorganization Transfer | Inventory Manager | Passing (~2 min) |
 | `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
@@ -62,7 +63,8 @@ On the demo pod `CASEY.BROWN` holds most roles (`CASEY.TULANE` is locked as
 inactive). The Cash Manager is `PHILIP.CAWLEY`, the Contract Manager
 `CALVIN.ROTH` (a Procurement Manager), and the approvers Fusion routes to
 are `KYLE.HUTCHINS` (contracts), `TIFFANY.IRVING` (requisitions over the
-limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). Override one with
+limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). TC-34 signs in as the
+Sales Representative `CINDY.COCHRAN`. Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
@@ -162,3 +164,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   qTest clean-up step (delete the report and item): the tests never delete
   data. The Expenses work area reopens the panel used last, so the helpers
   open the Expenses panel first.
+- **Leads (TC-34).** The qTest test data attachment is not on the case, so the
+  test uses pod data: account Apex Graphics, product group Business Laptops,
+  San Francisco (State and County fill in from the city). The Sales home page
+  has no navigator; Leads and Opportunities open from their app cards.
