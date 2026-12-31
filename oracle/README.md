@@ -29,6 +29,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc22_match_invoice_to_po_receipt_3way.py` | TC-22 Match Supplier Invoice To Purchase Order And Receipt (3-Way) | Buyer, Receiver, AP Specialist | Passing (~6 min) |
 | `test_tc23_receive_partial_quantity.py` | TC-23 Receive Partial Quantity Against Purchase Order | Buyer, Receiver | Passing (~5.5 min) |
 | `test_tc24_receive_purchase_order_items.py` | TC-24 Receive Purchase Order Items (Standard Receipt) | Buyer, Receiver | Passing (~6 min) |
+| `test_tc25_process_requisition_document_builder.py` | TC-25 Process Requisition To Purchase Order Using Document Builder | Requester, Buyer | Passing (~5.5 min) |
 | `test_tc26_reject_purchase_requisition.py` | TC-26 Reject Purchase Requisition | Requester, Requisition Approver | Passing (~4 min) |
 | `test_tc27_return_received_goods.py` | TC-27 Return Received Goods To Supplier | Buyer, Receiver | Passing (~7 min) |
 | `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
@@ -121,6 +122,10 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - PO schedules match by Order, so the Match Invoice Lines dialog shows no
   receipt number for a 3-way match; TC-22 checks the schedule's received
   quantity and that the invoice validates with no holds.
+- TC-25: Acknowledge Within Days is enabled only after Required
+  Acknowledgment = Yes is saved; there is no Note to Receiver field on this
+  pod, so that input is skipped. The PDF check reads the downloaded file's
+  content streams for the order number.
 - TC-17's qTest steps use More Actions > Enter Requisition Line; this pod's
   Redwood page has Create Noncatalog Request with the same fields. Its
   category list shows a code before the name ("204.54 Laptops").

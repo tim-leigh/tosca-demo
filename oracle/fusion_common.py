@@ -263,7 +263,14 @@ def refresh_until(fusion, what: str, done, timeout_s: int | None = None) -> None
 # Purchase orders (Procurement > Purchase Orders)
 
 
-def search_order(fusion, po_number: str, supplier: str | None = None, buyer: str | None = None) -> dict:
+def search_order(
+    fusion,
+    po_number: str = "",
+    supplier: str | None = None,
+    buyer: str | None = None,
+    requisition: str | None = None,
+    include_closed: bool = False,
+) -> dict:
     """Search Manage Orders for an order and return its result row.
 
     The search defaults Buyer to the signed-in user; it is set to `buyer`, or
@@ -274,6 +281,8 @@ def search_order(fusion, po_number: str, supplier: str | None = None, buyer: str
     fusion.wait_ready()
     fusion.expand_section("Search")
     fusion.fill("Order", po_number)
+    fusion.fill("Requisition", requisition or "")
+    fusion.select("Include Closed Documents", "Yes" if include_closed else "No")
     if buyer:
         fusion.select_lov("Buyer", buyer)
     else:
@@ -282,7 +291,8 @@ def search_order(fusion, po_number: str, supplier: str | None = None, buyer: str
         fusion.select_lov("Supplier", supplier)
     fusion.click_action("Search > Search")
     fusion.wait_ready()
-    row = fusion.table("Headers: Search Results").row_where({"Order": po_number}).values
+    where = {"Order": po_number} if po_number else {"Requisition": requisition}
+    row = fusion.table("Headers: Search Results").row_where(where).values
     if supplier:
         assert row["Supplier"] == supplier, row
     return row
@@ -777,6 +787,9 @@ def create_invoice(
 def finish_invoice(tb, fusion, line_amount: float) -> float:
     """Calculate tax, set the header Amount to line + tax, validate and save; return the total."""
     with tb.group("Calculate tax, validate and save"):
+        fusion.wait_ready()
+        open_dialog = fusion.dialog()
+        assert not open_dialog, f"A dialog is still open: {open_dialog.title}: {open_dialog.body_text[:300]}"
         fusion.expand_section("Taxes")
         fusion.click_menu("Invoice Actions > Calculate Tax")
         fusion.wait_ready()
@@ -1139,3 +1152,103 @@ def set_schedule(fusion, po_number: str, match_level: str) -> None:
     fusion.click_action("OK")
     fusion.wait_ready()
     assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
+
+
+def validate_order(tb, fusion) -> None:
+    """Header Actions > Validate on an order being edited; the confirmation must report no errors."""
+    page = tb.web.page(title="*")
+    page.button(text="Actions", tag="A", visible=True).click()  # the header Actions menu
+    page.element(css='[role="menuitem"]', text="Validate", visible=True).click()
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "No errors or warnings were found" in dialog.body_text, dialog
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+
+
+def save_order(tb, fusion) -> None:
+    """Click Save on an order being edited."""
+    tb.web.page(title="*").button(text="Save", tag="A", visible=True).click()
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+
+
+def process_requisition_to_order(tb, fusion, requisition: str) -> tuple[str, str]:
+    """Process Requisitions: add the requisition's line to the Document Builder and create an order.
+
+    Returns (order number, supplier site shown by the Document Builder).
+    Ends on the new order's Edit Document page.
+    """
+    with tb.group("Find the requisition line in Process Requisitions"):
+        fusion.navigate("Procurement > Purchase Orders")
+        fusion.open_task("Process Requisitions")
+        fusion.wait_ready()
+        fusion.fill("Buyer", "")  # the line's buyer may be anyone
+        fusion.fill("Requisition", requisition)
+        fusion.click_action("Search")
+        fusion.wait_ready()
+        lines = fusion.table()
+        row = lines.row_where({"Requisition": requisition}).values
+        lines.click_cell(requisition, "Quantity")  # selects the line
+        fusion.wait_ready()
+
+    with tb.group("Add the line to the Document Builder"):
+        fusion.click_action("Add to Document Builder")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Add to Document Builder", dialog
+        assert fusion.read("Type") == "New Order", fusion.read("Type")
+        site = fusion.read("Supplier Site")
+        assert site, "No Supplier Site in the Document Builder"
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+
+    with tb.group("Create the order"):
+        if "Your Document Builder contains" not in _page_text(tb):  # the panel may already be open
+            fusion.click_action("Document Builder")
+            fusion.wait_ready()
+        assert "Your Document Builder contains" in _page_text(tb), "The Document Builder is empty"
+        tb.web.page(title="*").button(text="Create", visible=True).click()
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        match = dialog and re.search(r"The document \(Purchase Order\) (\S+) was created", dialog.body_text)
+        assert match, dialog
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+        po_number = match.group(1)
+        assert fusion.page_title().startswith(f"Edit Document (Purchase Order): {po_number}"), fusion.page_title()
+    assert row["Line Description"], row
+    return po_number, site
+
+
+def downloaded_file(pattern: str, since: float, timeout_s: int = 60) -> str:
+    """Path of a file matching `pattern` downloaded after `since` (time.time()) into a tx run folder."""
+    import glob
+
+    roots = [os.environ.get("TX_STEPS_DIR"), os.path.join(os.environ.get("TX_HOME", ""), "steps") if os.environ.get("TX_HOME") else None,
+             os.path.expanduser("~/.local/state/tx/steps")]
+    deadline = time.monotonic() + timeout_s
+    while True:
+        for root in filter(None, roots):
+            files = [f for f in glob.glob(os.path.join(root, "**", "downloads", pattern), recursive=True) if os.path.getmtime(f) >= since]
+            if files:
+                return max(files, key=os.path.getmtime)
+        assert time.monotonic() < deadline, f"No download matching {pattern!r}"
+        time.sleep(2)
+
+
+def pdf_contains(path: str, text: str) -> bool:
+    """Whether a PDF's (Flate-compressed or plain) content streams contain `text`."""
+    import zlib
+
+    data = open(path, "rb").read()
+    assert data.startswith(b"%PDF"), f"{path} is not a PDF"
+    needle = text.encode()
+    if needle in data:
+        return True
+    for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", data, re.S):
+        try:
+            if needle in zlib.decompress(match.group(1)):
+                return True
+        except zlib.error:
+            continue
+    return False

@@ -309,6 +309,30 @@
       "sha": "91fbf2b675540444c1d04f42de84bc4da2e4fd11"
     },
     {
+      "id": "oracle/test_tc25_process_requisition_document_builder.py::test_tc25_process_requisition_document_builder",
+      "file": "oracle/test_tc25_process_requisition_document_builder.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-25 Process Requisition To Purchase Order Using Document Builder",
+      "description": "An approved requisition becomes a submitted, open purchase order through the Document Builder.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit the requisition and wait until it is Approved",
+        "Switch user",
+        "Process requisition to order",
+        "Order header: acknowledgment, shipping method, contract type",
+        "Line: item and note to supplier",
+        "Validate, save and submit",
+        "Wait until the order is Open",
+        "Check the order's notification",
+        "Check the order PDF"
+      ],
+      "sha": "0f8f2fcad3ba3aded6f986325a4a917d9a50136f"
+    },
+    {
       "id": "oracle/test_tc26_reject_purchase_requisition.py::test_tc26_reject_purchase_requisition",
       "file": "oracle/test_tc26_reject_purchase_requisition.py",
       "path": "Oracle Fusion/oracle",
