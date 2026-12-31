@@ -24,6 +24,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc16_create_standard_supplier_invoice.py` | TC-16 Create Standard Supplier Invoice | AP Specialist | Passing (~2 min) |
 | `test_tc17_create_noncatalog_requisition.py` | TC-17 Create Noncatalog Requisition | Requester | Passing (~1.5 min) |
 | `test_tc18_create_sourcing_negotiation.py` | TC-18 Create Sourcing Negotiation | Category Manager | Passing (~3 min) |
+| (none) | TC-19 Create Purchase Order Report From Data Model | BI Author | Blocked: the BI Publisher report wizard's drag-and-drop does not register in this headless Linux runner (see below) |
 | `test_tc20_create_purchase_order_manually.py` | TC-20 Create Purchase Order Manually | Buyer | Passing (~2.5 min) |
 | `test_tc21_match_invoice_to_po_2way.py` | TC-21 Match Supplier Invoice To Purchase Order (2-Way) | Buyer, AP Specialist | Passing (~4.5 min) |
 | `test_tc22_match_invoice_to_po_receipt_3way.py` | TC-22 Match Supplier Invoice To Purchase Order And Receipt (3-Way) | Buyer, Receiver, AP Specialist | Passing (~6 min) |
@@ -33,6 +34,9 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc26_reject_purchase_requisition.py` | TC-26 Reject Purchase Requisition | Requester, Requisition Approver | Passing (~4 min) |
 | `test_tc27_return_received_goods.py` | TC-27 Return Received Goods To Supplier | Buyer, Receiver | Passing (~7 min) |
 | `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
+| (none) | TC-29 Enrich Supplier Profile After Registration | Supplier Administrator | Blocked: the address field needs api.addressy.com, which this environment's network does not allow |
+| (none) | TC-30 Submit Supplier Registration Request | Supplier Administrator | Blocked: same as TC-29 |
+| `test_tc31_requisition_to_payment.py` | TC-31 Requisition to Payment | Requester, Requisition Approver, Buyer, Receiver, AP Specialist | Passing (~11 min) |
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
 
 All times are standalone runs on the demo pod.
@@ -126,6 +130,19 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Acknowledgment = Yes is saved; there is no Note to Receiver field on this
   pod, so that input is skipped. The PDF check reads the downloaded file's
   content streams for the order number.
+- TC-19: CASEY.BROWN can open Reports and Analytics and the BI Publisher
+  Create Report wizard (data model and layout steps work), but dragging the
+  Documentstyle field onto the table does nothing here: tx reports that
+  WebDriverXScanUi is missing, so pointer actions fall back to an OS mouse
+  this headless runner does not have. Try it on a Windows runner.
+- TC-29/TC-30: supplier registration (a Redwood guided process opened in a
+  new tab) looks up addresses through api.addressy.com; with that host
+  blocked the required Enter Address field cannot be filled.
+- TC-31: the catalog netbook (Midtown, 349 USD) is approved by Tiffany
+  Irving and becomes an order by itself within a minute. Its invoice amount
+  repeats between runs, so Oracle's duplicate invoice warning is answered
+  Continue. Manage Orders leaves closed orders out unless Include Closed
+  Documents = Yes.
 - TC-17's qTest steps use More Actions > Enter Requisition Line; this pod's
   Redwood page has Create Noncatalog Request with the same fields. Its
   category list shows a code before the name ("204.54 Laptops").

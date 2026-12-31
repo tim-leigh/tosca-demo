@@ -784,13 +784,27 @@ def create_invoice(
     return finish_invoice(tb, fusion, float(invoice_amount))
 
 
+def _accept_duplicate_warning(fusion) -> None:
+    """Continue past Oracle's duplicate invoice warning; fail on any other open dialog.
+
+    The warning means another invoice has the same supplier, date and amount
+    (an earlier run's, when the amount comes from an order); this run's number is new.
+    """
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    if dialog and "Verify that it isn't a duplicate" in dialog.body_text:
+        fusion.confirm_dialog("Continue")
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+    assert not dialog, f"A dialog is open: {dialog.title}: {dialog.body_text[:300]}"
+
+
 def finish_invoice(tb, fusion, line_amount: float) -> float:
     """Calculate tax, set the header Amount to line + tax, validate and save; return the total."""
     with tb.group("Calculate tax, validate and save"):
-        fusion.wait_ready()
-        open_dialog = fusion.dialog()
-        assert not open_dialog, f"A dialog is still open: {open_dialog.title}: {open_dialog.body_text[:300]}"
+        _accept_duplicate_warning(fusion)
         fusion.expand_section("Taxes")
+        _accept_duplicate_warning(fusion)  # shown once the Amount field loses focus
         fusion.click_menu("Invoice Actions > Calculate Tax")
         fusion.wait_ready()
         assert not fusion.errors(), fusion.errors()

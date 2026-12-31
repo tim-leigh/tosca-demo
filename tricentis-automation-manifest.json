@@ -415,6 +415,33 @@
       "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
     },
     {
+      "id": "oracle/test_tc31_requisition_to_payment.py::test_tc31_requisition_to_payment",
+      "file": "oracle/test_tc31_requisition_to_payment.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-31 Requisition to Payment",
+      "description": "A requisition is approved, ordered, received, invoiced and paid, and its order ends Closed.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit the requisition",
+        "Approve as the Requisition Approver",
+        "Check the requisition is Ordered",
+        "Find the order as the Buyer",
+        "Switch user",
+        "Receive po",
+        "Create the invoice for the order as the AP Specialist",
+        "Finish invoice",
+        "Check the invoice validated with no holds",
+        "Create quick payment",
+        "Check the invoice is paid by the payment",
+        "Check the order is Closed"
+      ],
+      "sha": "ec31205d318af47d8c2c78a2a605cb5cd73ad8a3"
+    },
+    {
       "id": "oracle/test_tc32_supplier_invoice_to_payment.py::test_tc32_supplier_invoice_to_payment",
       "file": "oracle/test_tc32_supplier_invoice_to_payment.py",
       "path": "Oracle Fusion/oracle",
