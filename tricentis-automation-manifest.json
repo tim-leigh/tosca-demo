@@ -349,7 +349,7 @@
         "Reject as the Requisition Approver",
         "Check the requisition is Rejected"
       ],
-      "sha": "f4bf71e04e76a0897b45f76c2a432c0d00522e2b"
+      "sha": "44c058a154f20fbe7b338e558aedc99451ff7db9"
     },
     {
       "id": "oracle/test_tc27_return_received_goods.py::test_tc27_return_received_goods",
@@ -499,6 +499,27 @@
         "Review the requisition"
       ],
       "sha": "47d33dd7bc716caaf57319cdd700ac8654839a08"
+    },
+    {
+      "id": "oracle/test_tc5_auto_create_po_from_requisition.py::test_tc5_auto_create_po_from_requisition",
+      "file": "oracle/test_tc5_auto_create_po_from_requisition.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-5 Auto-Create Purchase Order From Approved Requisition",
+      "description": "An approved requisition becomes an open purchase order for its supplier and price.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit the requisition",
+        "Note the approver",
+        "Approve as the Requisition Approver",
+        "Check the requisition is Ordered",
+        "Find the order as the Buyer",
+        "Review supplier, price and schedule"
+      ],
+      "sha": "77191d3b26bf741bcf950629d6e5a3d50273dd82"
     },
     {
       "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",

@@ -5,10 +5,8 @@ its approver. As the Requisition Approver, reject it from the worklist.
 Back as the Requester, the requisition must be Rejected.
 
 Notes from the demo pod:
-- The Dell 7440 laptop (1,300 USD, sold by Midtown Computer Supplies) is
-  routed to Tiffany Irving (TIFFANY.IRVING). The qTest expected result names
-  the netbook item; this pod's catalog has no such item, so the Dell 7440
-  is used.
+- The catalog netbook named by the qTest steps (Midtown Computer Supplies,
+  349 USD) is routed to Tiffany Irving (TIFFANY.IRVING).
 - The cart is emptied first with Save for Later (never by deleting lines).
 """
 
@@ -30,8 +28,8 @@ from fusion_common import (
     switch_user,
 )
 
-QUERY = os.environ.get("REQ_SUPPLIER_ITEM_QUERY", "Dell 7440")
-ITEM = os.environ.get("REQ_SUPPLIER_ITEM", "Dell 7440 - 32GB RAM / 1T SSD")
+QUERY = "Netbook"
+ITEM = "11\u201d Netbook AMD 2.3 GHz, 4 GB Memory, Windows 11 Pro, 64 Gb HD eMMC"
 APPROVER_NAME = os.environ.get("REQ_APPROVER_NAME", "Tiffany Irving")
 
 

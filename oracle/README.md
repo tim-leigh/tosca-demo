@@ -10,7 +10,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc2_amend_purchase_order.py` | TC-2 Amend Purchase Order | Buyer | Passing (~4-10 min; waits for approval) |
 | `test_tc3_approve_purchase_requisition.py` | TC-3 Approve Purchase Requisition | Requester, Requisition Approver | Passing (~4 min) |
 | `test_tc4_auto_approve_requisition.py` | TC-4 Auto-Approve Requisition Under Approval Limits | Requester | Passing (~2 min) |
-| (none) | TC-5 Auto-Create Purchase Order From Approved Requisition | Requester, Buyer | Blocked by the pod's setup (see below) |
+| `test_tc5_auto_create_po_from_requisition.py` | TC-5 Auto-Create Purchase Order From Approved Requisition | Requester, Requisition Approver, Buyer | Passing (~5 min) |
 | `test_tc6_cancel_supplier_invoice.py` | TC-6 Cancel Supplier Invoice | AP Specialist | Passing (~2 min) |
 | `test_tc7_cancel_purchase_order.py` | TC-7 Cancel Purchase Order | Buyer | Passing (~4 min) |
 | `test_tc8_cancel_requisition_before_approval.py` | TC-8 Cancel Requisition Before Approval | Requester | Passing (~2 min) |
@@ -31,7 +31,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc23_receive_partial_quantity.py` | TC-23 Receive Partial Quantity Against Purchase Order | Buyer, Receiver | Passing (~5.5 min) |
 | `test_tc24_receive_purchase_order_items.py` | TC-24 Receive Purchase Order Items (Standard Receipt) | Buyer, Receiver | Passing (~6 min) |
 | `test_tc25_process_requisition_document_builder.py` | TC-25 Process Requisition To Purchase Order Using Document Builder | Requester, Buyer | Passing (~5.5 min) |
-| `test_tc26_reject_purchase_requisition.py` | TC-26 Reject Purchase Requisition | Requester, Requisition Approver | Passing (~4 min) |
+| `test_tc26_reject_purchase_requisition.py` | TC-26 Reject Purchase Requisition | Requester, Requisition Approver | Passing (~4 min; netbook item) |
 | `test_tc27_return_received_goods.py` | TC-27 Return Received Goods To Supplier | Buyer, Receiver | Passing (~7 min) |
 | `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
 | (none) | TC-29 Enrich Supplier Profile After Registration | Supplier Administrator | Blocked: the address field needs api.addressy.com, which this environment's network does not allow |
@@ -94,25 +94,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - Purchase requisitions: the tests never delete cart lines. A cart left by
   someone else is moved out with More Actions > Save for Later (it stays a
   Draft requisition).
-- TC-5 (auto-create PO from an approved requisition) is not in the suite:
-  it is blocked by the pod's setup, and no setup was changed.
-  - The catalog laptops and paper towels are sourced from Inventory
-    (Seattle), so their requisitions never become purchase orders
-    (requisition 204461 stayed Approved).
-  - A non-catalog request for Midtown Computer Supplies (requisition
-    204462) picks up contract purchase agreement 52291, which has automatic
-    sourcing and automatic order generation on, and buyer Calvin Roth.
-    Generate Orders runs and skips the line; Process Requisitions shows
-    "The requisition line wasn't processed into a purchase order because the
-    price isn't negotiated."
-  - The requester cannot mark a price as negotiated: neither the noncatalog
-    request form nor Edit Line Details has the option.
-  - TC-5 needs a catalog item on a blanket purchase agreement (negotiated
-    prices) with automatic order generation, or the Negotiated option for
-    requesters. A buyer step in Process Requisitions would make it TC-25's
-    flow instead.
-  - Left on the pod: 204462 in Calvin Roth's Process Requisitions queue and
-    draft 204463 (saved for later).
+- TC-5: only some requisitions become orders by themselves. The catalog
+  Dell laptops are sourced from inventory (Source Type Inventory, Seattle),
+  and noncatalog lines on agreement 52291 stop in Process Requisitions with
+  "price isn't negotiated". The catalog netbook (Midtown Computer Supplies,
+  349 USD) is approved by Tiffany Irving and is Ordered about a minute later,
+  so TC-5 (and TC-26, TC-31) use it.
 - Invoices: the header Amount is set to line + tax after Calculate Tax
   (ABC Bank invoices get tax). Invoice approval is Not required for ABC Bank
   and Midtown, so TC-32's approval steps do not apply. This release calls
