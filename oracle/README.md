@@ -40,6 +40,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
 | `test_tc33_approve_expense.py` | TC-33 Approve expense | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc34_convert_lead_into_opportunity.py` | TC-34 Convert Lead into Opportunity | Sales Representative | Passing (~2 min) |
+| (none) | TC-35 Approve timesheet | Project Manager, Line Manager | Blocked: submitted time cards get no approval task on this pod (see below) |
 | `test_tc36_convert_partner.py` | TC-36 Convert Partner | Channel Operations Manager | Passing (~2 min) |
 | `test_tc37_create_interorganization_transfer.py` | TC-37 Create Interorganization Transfer | Inventory Manager | Passing (~2 min) |
 | `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
@@ -182,3 +183,15 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Create Task > Subtask / Peer Task / Milestone as Peer, and each task's
   Manage Resources dialog for the labor resource. The project comes from the
   "US East Billable no burden" template, whose own tasks stay in the plan.
+- **Time cards (TC-35, blocked).** AMY.MARLIN can fill and submit a time card
+  in the Redwood time card grid (`timecard_enter`, `add_time_card`,
+  `submit_time_card` in `fusion_common.py`). Dixon BI Implementation (the
+  qTest project) ended 1/31/26, so the current period is refused for it;
+  Business World FAW Implementation (task Project Management) is accepted
+  for the current period. But no approval is ever generated: the cards stay
+  Submitted, View Approval History says the approval history isn't
+  available, and Amy's line manager Donald Gray (`DONALD.GRAY`) has no time
+  task in the Worklist or in Tools > Approvals (only expense, cash advance
+  and authorization approvals). Amy's last approved time cards are from
+  May 2025. Exploring left two submitted time cards for Amy (1/5/26 and
+  12/28/26, 8 h each).
