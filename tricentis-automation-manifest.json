@@ -393,6 +393,26 @@
       "sha": "a7914a281155912fcb73122f3e8a58eb3b80e851"
     },
     {
+      "id": "oracle/test_tc29_enrich_supplier_profile.py::test_tc29_enrich_supplier_profile",
+      "file": "oracle/test_tc29_enrich_supplier_profile.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-29 Enrich Supplier Profile After Registration",
+      "description": "An approved supplier's address can be renamed through a profile change request.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Register supplier",
+        "Approve the registration",
+        "Find the supplier in Manage Suppliers",
+        "Edit the supplier",
+        "Submit the change"
+      ],
+      "sha": "09b8a99963c22932286bc52f5844b770653899c5"
+    },
+    {
       "id": "oracle/test_tc2_amend_purchase_order.py::test_tc2_amend_purchase_order",
       "file": "oracle/test_tc2_amend_purchase_order.py",
       "path": "Oracle Fusion/oracle",
@@ -413,6 +433,23 @@
         "Wait until the change order is approved"
       ],
       "sha": "e7d9c7194a890952cd138b64516bed2b0c94d6d2"
+    },
+    {
+      "id": "oracle/test_tc30_submit_supplier_registration.py::test_tc30_submit_supplier_registration",
+      "file": "oracle/test_tc30_submit_supplier_registration.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-30 Submit Supplier Registration Request",
+      "description": "A submitted supplier registration waits for approval in the worklist.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Register supplier",
+        "Find the approval notification"
+      ],
+      "sha": "6f8000518406098efc32f402bfcce87bbb04d7bb"
     },
     {
       "id": "oracle/test_tc31_requisition_to_payment.py::test_tc31_requisition_to_payment",

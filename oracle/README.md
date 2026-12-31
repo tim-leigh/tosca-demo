@@ -34,8 +34,8 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc26_reject_purchase_requisition.py` | TC-26 Reject Purchase Requisition | Requester, Requisition Approver | Passing (~4 min; netbook item) |
 | `test_tc27_return_received_goods.py` | TC-27 Return Received Goods To Supplier | Buyer, Receiver | Passing (~7 min) |
 | `test_tc28_submit_requisition_for_approval.py` | TC-28 Submit Requisition For Approval | Requester | Passing (~2.5 min) |
-| (none) | TC-29 Enrich Supplier Profile After Registration | Supplier Administrator | Blocked: the address field needs api.addressy.com, which this environment's network does not allow |
-| (none) | TC-30 Submit Supplier Registration Request | Supplier Administrator | Blocked: same as TC-29 |
+| `test_tc29_enrich_supplier_profile.py` | TC-29 Enrich Supplier Profile After Registration | Supplier Administrator | Passing (~4.5 min) |
+| `test_tc30_submit_supplier_registration.py` | TC-30 Submit Supplier Registration Request | Supplier Administrator | Passing (~2 min) |
 | `test_tc31_requisition_to_payment.py` | TC-31 Requisition to Payment | Requester, Requisition Approver, Buyer, Receiver, AP Specialist | Passing (~11 min) |
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
 
@@ -122,9 +122,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Documentstyle field onto the table does nothing here: tx reports that
   WebDriverXScanUi is missing, so pointer actions fall back to an OS mouse
   this headless runner does not have. Try it on a Windows runner.
-- TC-29/TC-30: supplier registration (a Redwood guided process opened in a
-  new tab) looks up addresses through api.addressy.com; with that host
-  blocked the required Enter Address field cannot be filled.
+- TC-29/TC-30: supplier registration is a Redwood guided process in a new
+  tab (final button Submit). Addresses are looked up through
+  api.addressy.com, which the environment's network must allow. The
+  questionnaire's compliance answer needs an attachment (a URL is attached);
+  contacts use @example.com emails. The approval task reaches the worklist
+  a few minutes after Submit.
 - TC-31: the catalog netbook (Midtown, 349 USD) is approved by Tiffany
   Irving and becomes an order by itself within a minute. Its invoice amount
   repeats between runs, so Oracle's duplicate invoice warning is answered

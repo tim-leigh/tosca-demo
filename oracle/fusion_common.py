@@ -1266,3 +1266,127 @@ def pdf_contains(path: str, text: str) -> bool:
         except zlib.error:
             continue
     return False
+
+
+# Suppliers (Procurement > Suppliers)
+
+
+def open_supplier_task(tb, fusion, task: str) -> None:
+    """Open a task from the Suppliers work area's Tasks drawer with SDK clicks.
+
+    (Register Supplier opens a new tab, which fusion.open_task does not follow.)
+    """
+    fusion.navigate("Procurement > Suppliers")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    page.link(id="*_FndTasksList::disAcr", tag="A", visible=True).click()  # the Tasks drawer
+    page.link(text=task, visible=True).click()
+
+
+def register_supplier(tb, fusion, company: str, contact_last_name: str, address: str = "500 Oracle Pkwy") -> str:
+    """Register a prospective supplier (US1, Individual) with a contact and address ABC; return the request number.
+
+    The registration is a Redwood guided process in a new tab; the Suppliers
+    tab is closed so that one tab stays open. The address is looked up
+    (api.addressy.com); the questionnaire's compliance answer needs an
+    attachment, so a URL is attached.
+    """
+    with tb.group("Open Register Supplier"):
+        open_supplier_task(tb, fusion, "Register Supplier")
+        time.sleep(5)  # the registration opens in a new tab
+        tb.web.page(title="Overview - Suppliers*").close_tab()
+        page = tb.web.page(title="Registration*")
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        if dialog and dialog.title == "Continue with your registration?":  # a draft from an earlier run
+            fusion.confirm_dialog("Start Over")
+            fusion.wait_ready()
+
+    with tb.group("Company details"):
+        fusion.fill("Company", company)
+        for label, value in [
+            ("Business Relationship", "Prospective"),
+            ("Procurement BU", "US1 Business Unit"),
+            ("Request Reason", "New Supply Source"),
+            ("Country", "United States"),
+            ("Organization Type", "Individual"),
+            ("Supplier Type", "Supplier"),
+        ]:
+            fusion.select(label, value)
+            fusion.wait_ready()
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        assert fusion.read("Company") == company
+        fusion.continue_step()
+        fusion.wait_ready()
+
+    with tb.group("Contact"):
+        email = f"{contact_last_name.lower()}@example.com"
+        fusion.fill("First Name", "Test")
+        fusion.fill("Last Name", contact_last_name)
+        fusion.fill("Email", email)
+        fusion.wait_ready()
+        assert fusion.read("Last Name") == contact_last_name and fusion.read("Email") == email
+        fusion.continue_step()
+        fusion.wait_ready()
+
+    with tb.group("Address ABC"):
+        fusion.fill("Address Name", "ABC")
+        fusion.fill("Enter Address", address)
+        match = page.element(css='[id^="lovDropdown_main-input-address-0"] li[role="row"]', visible=True)
+        deadline = time.monotonic() + 30
+        while not match.count():  # the address lookup answers after a few seconds
+            assert time.monotonic() < deadline, f"No address found for {address!r}"
+            time.sleep(1)
+        page.element(css='[id^="lovDropdown_main-input-address-0"] li[role="row"]', visible=True, index=1).click()
+        fusion.wait_ready()
+        assert fusion.read("Address Name") == "ABC"
+        assert address.lower() in fusion.read("Enter Address").lower(), fusion.read("Enter Address")
+
+    with tb.group("Business classifications to questionnaire"):
+        for _ in range(6):
+            if not page.button(text="Continue", visible=True).count():
+                break
+            fusion.continue_step()
+            fusion.wait_ready()
+        page.radio(business_params={"AssociatedLabel": "a. Full Compliance"}, visible=True).click()
+        fusion.click_action("Add Attachments")
+        dialog = fusion.dialog()
+        assert dialog and dialog.title == "Attach URL", dialog
+        fusion.fill("URL", "https://example.com/compliance-report")
+        fusion.confirm_dialog("Add URL")
+        fusion.wait_ready()
+        assert "Add Attachments (1)" in _page_text(tb), "The compliance report was not attached"
+
+    with tb.group("Submit the registration"):
+        page.button(text="Submit", visible=True).click()
+        deadline = time.monotonic() + 60
+        while True:
+            found = re.search(r"Your registration request (\d+) was submitted", _page_text(tb))
+            if found:
+                break
+            assert time.monotonic() < deadline, f"Registration not submitted: {fusion.messages()}"
+            time.sleep(2)
+        fusion.go_home()  # back to Fusion in this tab
+        fusion.wait_ready()
+    return found.group(1)
+
+
+def wait_for_worklist_task(tb, fusion, search: str, timeout_s: int = 600) -> str:
+    """Wait until a task matching `search` is in the signed-in user's worklist; return its title."""
+    fusion.navigate("Worklist")
+    fusion.wait_ready()
+    loaded = time.monotonic() + 90
+    while "Tasklist is loading" in _page_text(tb):
+        assert time.monotonic() < loaded, "The worklist did not load"
+        time.sleep(3)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.search("Search", search)
+        fusion.wait_ready()
+        tasks = fusion.table("Main Task List")
+        if tasks.row_count():
+            return tasks.find(search).cells[1]
+        assert time.monotonic() < deadline, f"No worklist task for {search!r} after {timeout_s} s"
+        time.sleep(20)
+        fusion.click_action("Refresh")
+        fusion.wait_ready()
