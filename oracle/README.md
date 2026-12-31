@@ -38,6 +38,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc30_submit_supplier_registration.py` | TC-30 Submit Supplier Registration Request | Supplier Administrator | Passing (~2 min) |
 | `test_tc31_requisition_to_payment.py` | TC-31 Requisition to Payment | Requester, Requisition Approver, Buyer, Receiver, AP Specialist | Passing (~11 min) |
 | `test_tc32_supplier_invoice_to_payment.py` | TC-32 Supplier Invoice to Payment | AP Specialist | Passing (~5 min) |
+| `test_tc37_create_interorganization_transfer.py` | TC-37 Create Interorganization Transfer | Inventory Manager | Passing (~2 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -143,3 +144,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   approval) silently stays Pending approval; TC-8 retries the cancel.
 - Orders and change orders for the Buyer approve automatically within about
   a minute; Status stays Open while a change order is pending.
+- **Interorganization transfers (TC-37).** In Seattle the item CM28287 has a
+  negative balance in Completed (the qTest subinventory), so the test ships
+  from Stores. CASEY.BROWN's Redwood Inventory Management only lists Seattle,
+  so the test checks Seattle's available quantity, not Atlanta's expected
+  shipments. The line drawer's Submit posts the line; Transfer All stays
+  disabled.

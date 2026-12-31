@@ -42,6 +42,8 @@ DEFAULT_USERS = {
         "RECEIVER",
         "SUPPLIER_ADMINISTRATOR",
         "BI_AUTHOR",
+        "INVENTORY_MANAGER",
+        "EMPLOYEE",
     )
 }
 DEFAULT_USERS.update(
@@ -1266,6 +1268,116 @@ def pdf_contains(path: str, text: str) -> bool:
         except zlib.error:
             continue
     return False
+
+
+# Redwood fields that the pack does not reach (oj-select-single, barcode inputs)
+
+_RW_OPTION = 'li[role="row"], li[role="option"], li[role="gridcell"]'
+_RW_TAG_JS = """
+const want = %s, kind = %s;
+const visible = e => e && e.offsetParent;
+for (const l of Array.from(document.querySelectorAll('label, oj-label, span, div'))) {
+  if (!visible(l) || l.children.length > 1 || l.textContent.trim() !== want) continue;
+  let c = l;
+  for (let k = 0; k < 6 && c; k++, c = c.parentElement) {
+    const inp = c.querySelector('input:not([type=checkbox]):not([id^=oj-searchselect-filter])');
+    if (!visible(inp)) continue;
+    const target = kind === 'select' ? inp.closest('oj-select-single, oj-c-select-single') : inp;
+    if (!target) continue;
+    document.querySelectorAll('[data-tbx="' + want + '"]').forEach(e => e.removeAttribute('data-tbx'));
+    target.setAttribute('data-tbx', want);
+    return 'ok';
+  }
+}
+return '';
+"""
+
+
+def _rw_tag(page, label: str, kind: str) -> str:
+    """Mark the input (or select) labelled `label` with data-tbx and return its CSS."""
+    found = page.javascript(_RW_TAG_JS % (json.dumps(label), json.dumps(kind)))
+    assert found, f"No Redwood field labelled {label!r}"
+    return f'[data-tbx="{label}"]'
+
+
+def rw_input(page, label: str, value: str, then: str | None = None) -> None:
+    """Type into the Redwood text or barcode field labelled `label`."""
+    target = page.element(css=_rw_tag(page, label, "input"), visible=True)
+    if then:
+        target.input(value, then=then)
+    else:
+        target.input(value)
+
+
+def rw_read(page, label: str) -> str:
+    """The value of the Redwood field labelled `label`."""
+    css = _rw_tag(page, label, "input")
+    return page.javascript(f"return document.querySelector('{css}').value")
+
+
+def rw_select(page, label: str, value: str, timeout_s: int = 30) -> None:
+    """Pick `value` in the Redwood select (oj-select-single) labelled `label`."""
+    css = _rw_tag(page, label, "select")
+    page.element(css=css, visible=True).click()
+    time.sleep(1)
+    page.element(css=f"{css} input", visible=True, index=1).input(value)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        options = page.element(css=_RW_OPTION, visible=True)
+        for i in range(1, options.count() + 1):
+            option = page.element(css=_RW_OPTION, visible=True, index=i)
+            if option.read().strip() == value:
+                option.click()
+                time.sleep(1)
+                selected = page.javascript(f"return document.querySelector('{css} input').value")
+                assert selected == value, (label, selected)
+                return
+        assert time.monotonic() < deadline, f"{label}: no option {value!r}"
+        time.sleep(1)
+
+
+# Interorganization transfers (Redwood Inventory Management)
+
+def open_interorganization_transfer(tb, fusion, organization: str) -> None:
+    """Start an Interorganization Transfer from `organization` (Inventory Management > View all actions)."""
+    open_inventory_management(fusion)
+    fusion.click_action("View all actions")
+    fusion.wait_ready()
+    fusion.click_action("Interorganization Transfer")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    rw_select(page, "Organization Name", organization)
+    page.button(text="Continue", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while "Destination Organization" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+
+
+def available_quantity(tb) -> float:
+    """The "Available quantity is N" hint under a transfer line's Quantity."""
+    deadline = time.monotonic() + 30
+    while True:
+        found = re.search(r"Available quantity is (-?[\d,.]+)", _page_text(tb))
+        if found:
+            return amount(found.group(1))
+        assert time.monotonic() < deadline, "No available quantity shown"
+        time.sleep(1)
+
+
+def start_transfer_line(tb, fusion, item: str, subinventory: str) -> float:
+    """Open the line drawer for `item` from `subinventory`; return its available quantity."""
+    page = tb.web.page(title="*")
+    rw_input(page, "Item or GTIN Barcode", item, then="ENTER")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while "Source Subinventory" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+    rw_input(page, "Source Subinventory Barcode", subinventory, then="ENTER")
+    fusion.wait_ready()
+    return available_quantity(tb)
 
 
 # Suppliers (Procurement > Suppliers)

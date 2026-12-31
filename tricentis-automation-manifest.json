@@ -500,6 +500,22 @@
       "sha": "215816d414bd44449ebb059bd4da3547e927e1e5"
     },
     {
+      "id": "oracle/test_tc37_create_interorganization_transfer.py::test_tc37_create_interorganization_transfer",
+      "file": "oracle/test_tc37_create_interorganization_transfer.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-37 Create Interorganization Transfer",
+      "description": "Ship one unit of an item from Seattle to Atlanta (Intransit Shipment)\nand check Seattle's available quantity drops by one.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Check the available quantity dropped by one"
+      ],
+      "sha": "20d0c4139062b5c643ea7c8389faa878666f4ddd"
+    },
+    {
       "id": "oracle/test_tc3_approve_purchase_requisition.py::test_tc3_approve_purchase_requisition",
       "file": "oracle/test_tc3_approve_purchase_requisition.py",
       "path": "Oracle Fusion/oracle",
