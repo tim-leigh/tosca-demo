@@ -166,7 +166,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   with the same type, date and amount as an earlier run raise a Duplicate
   Expenses dialog; the tests answer Keep these expenses. TC-39 leaves out the
   qTest clean-up step (delete the report and item): the tests never delete
-  data. The Expenses work area reopens the panel used last, so the helpers
+  data. Each TC-39 run leaves one rejected report and its item. The Expenses work area reopens the panel used last, so the helpers
   open the Expenses panel first.
 - **Leads (TC-34).** The qTest test data attachment is not on the case, so the
   test uses pod data: account Apex Graphics, product group Business Laptops,
