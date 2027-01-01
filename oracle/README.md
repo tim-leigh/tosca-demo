@@ -73,6 +73,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc68_create_project_us_north_billable_no_burden.py` | TC-68 Create new project with 'US North Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc69_create_project_us_south_billable_no_burden_document_space.py` | TC-69 Create new project with 'US South Billable no Burden - Document Space' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc71_expense_conference.py` | TC-71 Submit expense report against project for Conference expense | Project Manager | Passing (~2.5 min) |
+| `test_tc72_expense_dinner.py` | TC-72 Submit expense report against project for Dinner expense | Project Manager | Passing (~3 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -279,7 +280,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - **Project expenses (TC-52 to TC-55, TC-71, TC-72).** The tests sign in as AMY.MARLIN, whose
   expense items have Project Number and Task Number (CD2001 / 1.0 by
   default); CASEY.BROWN's have none. Her project expense reports are routed
-  to Karim Williams. The date is set to today (UTC). The qTest clean-up
+  to Karim Williams. The Dinner report (TC-72, itemized as a Dinner Employee
+  Attendee line) goes to her line manager Donald Gray instead. The date is set to today (UTC). The qTest clean-up
   steps (withdraw and delete the report, delete the item) are left out: no
   deletes for now, so each run leaves one submitted report.
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see

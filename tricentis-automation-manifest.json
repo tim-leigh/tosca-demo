@@ -1126,6 +1126,24 @@
       "sha": "b7ecf81b5b8718b8877a5076b19a3ebd85ac5030"
     },
     {
+      "id": "oracle/test_tc72_expense_dinner.py::test_tc72_expense_dinner",
+      "file": "oracle/test_tc72_expense_dinner.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-72 Submit expense report against project for Dinner expense",
+      "description": "A Dinner expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "76e31c342756ba07925b65eeef6c06548a0025a3"
+    },
+    {
       "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",
       "file": "oracle/test_tc7_cancel_purchase_order.py",
       "path": "Oracle Fusion/oracle",

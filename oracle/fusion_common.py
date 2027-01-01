@@ -1409,7 +1409,8 @@ def open_expenses(tb, fusion) -> None:
 def create_expense_report(tb, fusion, description: str, amount_usd: str, expense_type: str = "Conference",
                           location: str = "India", date: str | None = None, project: str | None = None,
                           task: str | None = None, fields: dict | None = None,
-                          attendee_amount: str | None = None) -> str:
+                          attendee_amount: str | None = None,
+                          itemization: list[tuple[str, str]] | None = None) -> str:
     """Create an expense item, add it to a new report (Purpose = description), save; return the report number.
 
     `project` / `task` charge the item to a project (the fields exist only for
@@ -1442,6 +1443,22 @@ def create_expense_report(tb, fusion, description: str, amount_usd: str, expense
                 fusion.wait_ready()
             assert (fusion.read("Project Number"), fusion.read("Task Number")) == (project, task), (
                 fusion.read("Project Number"), fusion.read("Task Number"))
+        for row, (line_type, line_amount) in enumerate(itemization or [], start=1):
+            if row > 1:
+                fusion.click_action("Create Itemization")
+                fusion.wait_ready()
+            # The pack reads this select's option id, not its label, so pick and check it directly.
+            page.element(css='select[id$="ChildExpenseTypeId::content"]', visible=True, index=row).select(line_type)
+            fusion.wait_ready()
+            chosen = page.javascript(
+                "const s = Array.from(document.querySelectorAll('select[id$=\"ChildExpenseTypeId::content\"]'))"
+                f".filter(e => e.offsetParent)[{row - 1}]; return s.options[s.selectedIndex].text;")
+            assert chosen == line_type, (line_type, chosen)
+            fusion.table("Itemized Expense Lines").edit_cell(str(row), "Amount (USD)", line_amount)
+            fusion.wait_ready()
+        if itemization:
+            balance = re.search(r"Remaining Balance ([\d.,-]+)", _page_text(tb))
+            assert balance and amount(balance.group(1)) == 0, f"Itemization does not add up: {balance and balance.group(0)}"
         if attendee_amount:
             fusion.table("Employees").edit_cell("1", "Amount", attendee_amount)
             fusion.wait_ready()
