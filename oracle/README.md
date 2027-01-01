@@ -47,6 +47,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
 | `test_tc40_assign_resources_to_project_tasks.py` | TC-40 Assign resources to project tasks | Project Manager | Passing (~6 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
+| `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -201,3 +202,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   to Staging. As in TC-37, the line drawer's Submit posts the transfer
   without a message; the test checks both subinventories' available
   quantities.
+- **Accounts (TC-44).** The test signs in as the Sales Representative
+  (qTest names the Channel Operations Manager). The pack's LOV search puts the
+  contact's name in the search dialog's Account field and finds nothing, so
+  the test types Darvin Morton into Primary Contact, which autocompletes.

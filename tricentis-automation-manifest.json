@@ -662,6 +662,23 @@
       "sha": "6fddca4243c71b874fcb9c4b76da9479c03190dd"
     },
     {
+      "id": "oracle/test_tc44_create_account.py::test_tc44_create_account",
+      "file": "oracle/test_tc44_create_account.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-44 Create Account",
+      "description": "A new customer account is listed with its primary contact and address.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create account",
+        "Find the account"
+      ],
+      "sha": "d0f2a77c419ec8a97e89e71b9eabf4aadafb2f0c"
+    },
+    {
       "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
       "file": "oracle/test_tc4_auto_approve_requisition.py",
       "path": "Oracle Fusion/oracle",

@@ -1573,6 +1573,43 @@ def convert_lead(tb, fusion, name: str) -> str:
     return opportunity
 
 
+# Accounts (Sales > Accounts)
+
+def create_account(tb, fusion, name: str, employees: str, contact: str, address: str, city: str) -> None:
+    """Create a Business customer account with a primary contact and address, marked as a favorite."""
+    with tb.group(f"Create the account {name}"):
+        open_sales_app(tb, fusion, "ZCM_CUSTOMERCTRINFRA360_CUSTOMERS_CRM_CARD_0", "Accounts")
+        fusion.click_action("Create Account")
+        fusion.wait_ready()
+        fusion.fill("Name", name)
+        fusion.select("Type", "Customer")
+        fusion.fill("Number of Employees", employees)
+        # select_lov would type the name into the search dialog's Account field; the field autocompletes on Tab.
+        fusion.fill("Primary Contact", contact)
+        fusion.wait_ready()
+        fusion.select("Customer Type", "Business")
+        fusion.wait_ready()
+        assert fusion.read("Country") == "United States", fusion.read("Country")
+        fusion.fill("Address Line 1", address)
+        fusion.fill("City", city)  # fills State and County from the geography
+        fusion.wait_ready()
+        for label, value in [("Name", name), ("Type", "Customer"), ("Number of Employees", employees),
+                             ("Primary Contact", contact), ("Customer Type", "Business"), ("City", city)]:
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        fusion.click_action("Add to Favorites")
+        fusion.wait_ready()
+
+    with tb.group("Save the account"):
+        fusion.click_action("Save and Continue")
+        fusion.wait_ready()
+        assert f"Edit Account: {name}" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+        tb.web.page(title="*").link(text="Overview", visible=True).click()
+        fusion.wait_ready()
+        fusion.click_action("Save and Close")
+        fusion.wait_ready()
+        assert not fusion.errors(), fusion.errors()
+
+
 # Partners (Partner Management > Partners)
 
 def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_name: str) -> None:
