@@ -2262,6 +2262,61 @@ def find_project_issue(tb, fusion, summary: str, timeout_s: int = 180) -> str:
         time.sleep(15)
 
 
+def project_change_order_state(tb, fusion, name: str, show: str | None = None, timeout_s: int = 120) -> tuple[str, str]:
+    """(Stage, Status) of change order `name` on Manage Change Orders (optionally switching the Show filter)."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        if show and fusion.read("Show") != show:  # the filter resets while the list reloads
+            fusion.select("Show", show)
+            fusion.wait_ready()
+        fusion.search("Name", name)  # the list only renders its first rows
+        fusion.wait_ready()
+        found = re.search(rf"{re.escape(name)} Owner .+? Stage (\S+) Status "
+                          r"(In Progress|Draft|Approved|Rejected|Completed|Canceled|\S+)", _page_text(tb))
+        if found:
+            return found.group(1), found.group(2)
+        assert time.monotonic() < deadline, (
+            f"Change order {name} not listed (Show={fusion.read('Show')!r}): {_page_text(tb)[:400]}")
+        time.sleep(5)
+
+
+def create_project_change_order(tb, fusion, name: str, description: str, participant: str) -> None:
+    """Manage Change Orders > Create: Medium / General Modifications, `participant` as Assessor, Reviewer and Approver; Save; Cancel."""
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    fusion.fill("Name", name)
+    fusion.fill("Description", description)
+    fusion.select("Priority", "Medium")
+    fusion.wait_ready()
+    assert fusion.read("Reason") == "General Modifications", fusion.read("Reason")
+    fusion.fill("Participant", participant)
+    fusion.wait_ready()
+    fusion.click_action("Add Participant")
+    fusion.wait_ready()
+    # The participant row's checkboxes are, in order, Assessor, Reviewer, Approver and Implementor.
+    page = tb.web.page(title="*")
+    for index in (1, 2, 3):
+        page.element(css='input[type=checkbox][id$="::content"]', visible=True, index=index).click()
+        fusion.wait_ready()
+    row = fusion.table("Results").record_at(1)
+    assert row["Name"].startswith(participant), row
+    assert (row["Assessor"], row["Reviewer"], row["Approver"]) == ("true", "true", "true"), row
+    fusion.click_action("Save")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    fusion.click_action("Cancel")
+    fusion.wait_ready()
+
+
+def open_project_change_order(tb, fusion, name: str) -> None:
+    tb.web.page(title="*").link(text=name, visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not fusion.page_title().startswith(f"Edit Change Order: {name}"):
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+
+
 # Projects (Projects > Project Financial Management)
 
 def create_financial_project(tb, fusion, name: str, number: str, start: str, finish: str,

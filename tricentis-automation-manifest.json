@@ -1056,6 +1056,24 @@
       "sha": "08b5c332902576d098299c88aabaaf7d0d01a89e"
     },
     {
+      "id": "oracle/test_tc66_create_project_change_order.py::test_tc66_create_project_change_order",
+      "file": "oracle/test_tc66_create_project_change_order.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-66 Create Project Change Order",
+      "description": "A project change order is submitted, approved and closed.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Submit it for approval",
+        "Approve it",
+        "Close the change document"
+      ],
+      "sha": "1e4bc6fcc1101982a013e3ee2a0600acf9a1cad8"
+    },
+    {
       "id": "oracle/test_tc67_create_absence.py::test_tc67_create_absence",
       "file": "oracle/test_tc67_create_absence.py",
       "path": "Oracle Fusion/oracle",
