@@ -2162,8 +2162,13 @@ def my_financial_project(fusion, name: str) -> dict:
     return found[0]
 
 
-def change_project_status(fusion, name: str, status: str) -> None:
-    """Click the project's Project Status in Manage Projects and change it to `status`."""
+def change_project_status(fusion, name: str, status: str) -> bool:
+    """Click the project's Project Status in Manage Projects and change it to `status`.
+
+    Returns False (and changes nothing) when the project already has that status.
+    """
+    if my_financial_project(fusion, name)["Project Status"] == status:
+        return False
     results = fusion.table("Search Results")
     results.click_cell(str(results.find(name).row), "Project Status")
     fusion.wait_ready()
@@ -2171,9 +2176,11 @@ def change_project_status(fusion, name: str, status: str) -> None:
     assert dialog and dialog.title == "Change Project Status", dialog
     fusion.select("To", status)
     fusion.wait_ready()
+    assert fusion.read("To") == status, f"Change Status To is {fusion.read('To')!r}, not {status!r}: {dialog.body_text[:300]}"
     fusion.confirm_dialog("Save and Close")
     fusion.wait_ready()
     assert not fusion.dialog() and not fusion.errors(), fusion.dialog() or fusion.errors()
+    return True
 
 
 def _plan_rows(fusion) -> list[dict]:

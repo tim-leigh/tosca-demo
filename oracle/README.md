@@ -62,6 +62,8 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc54_expense_car_rent_fuel.py` | TC-54 Submit expense report against project for Car Rent Fuel expense | Project Manager | Passing (~2.5 min) |
 | `test_tc55_expense_car_rent.py` | TC-55 Submit expense report against project for Car Rent expense | Project Manager | Passing (~2.5 min) |
 | `test_tc56_create_item_structure.py` | TC-56 Create Item Structure | Product Manager | Passing (~2.5 min) |
+| `test_tc58_create_project_us_billable_multilevel_prbs_pem.py` | TC-58 Create new project with 'US Billable with Multilevel PRBS for PEM Integration' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc59_create_project_us_east_billable_no_burden.py` | TC-59 Create new project with 'US East Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -259,10 +261,11 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   item. Manage Work Items can only link existing items. The other project
   managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
   for an extended period").
-- **Projects from templates (TC-50, TC-51).** Manage Projects > Create only
+- **Projects from templates (TC-50, TC-51, TC-58, TC-59).** Manage Projects > Create only
   offers Save and Continue, which opens the new project's financial plan; the
   tests close it with Save and Close. New projects start as Approved; the
-  tests change them to Active from the Project Status link.
+  tests change them to Active from the Project Status link. TC-58's template
+  (Multilevel PRBS for PEM Integration) starts projects as Active already.
 - **Project expenses (TC-52 to TC-55).** The tests sign in as AMY.MARLIN, whose
   expense items have Project Number and Task Number (CD2001 / 1.0 by
   default); CASEY.BROWN's have none. Her project expense reports are routed
