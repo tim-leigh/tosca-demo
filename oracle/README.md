@@ -70,6 +70,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc62_assign_employee_to_department_and_location.py` | TC-62 Assign Employee To Department and Location | HR Specialist | Passing (~5 min) |
 | `test_tc63_create_pack.py` | TC-63 Create Pack | Product Manager | Passing (~2 min) |
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
+| `test_tc67_create_absence.py` | TC-67 Create Absence | Employee | Passing (~1.5 min) |
 | `test_tc68_create_project_us_north_billable_no_burden.py` | TC-68 Create new project with 'US North Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc69_create_project_us_south_billable_no_burden_document_space.py` | TC-69 Create new project with 'US South Billable no Burden - Document Space' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc70_create_deal_registration.py` | TC-70 Create Deal Registration | Channel Operations Manager | Passing (~1.5 min) |
@@ -308,3 +309,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   dialog. New hires and assignment changes show in Person Management after a
   minute or so; the test searches until they do. Each run leaves one hired
   employee (Tbox<timestamp>, TBoxHire).
+- **Absences (TC-67).** CASEY.BROWN adds a Sick absence for today (Add
+  Absence > Continue Without Journey, reason COVID-19). The qTest delete step
+  is left out (no deletes for now); each run leaves one saved absence
+  (runs on the same day add absences on the same date).

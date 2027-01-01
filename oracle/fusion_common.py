@@ -2064,6 +2064,52 @@ def open_time_and_absences(tb, fusion) -> None:
     fusion.wait_ready()
 
 
+def add_absence(tb, fusion, absence_type: str, start: str, reason: str) -> None:
+    """Time and Absences > Add Absence > Continue Without Journey; enter a one-day absence and Save."""
+    open_time_and_absences(tb, fusion)
+    fusion.click_action("Add Absence")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Continue Without Journey" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+    rw_button(tb, "Continue Without Journey")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    deadline = time.monotonic() + 60
+    while "Absence Type" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+    rw_select(page, "Absence Type", absence_type)
+    fusion.wait_ready()
+    page.element(css='input[id^="absence-start-date"]', visible=True).input(start, then="TAB")  # fills the end date and times
+    fusion.wait_ready()
+    rw_select(page, "Reason", reason)
+    fusion.wait_ready()
+    values = page.javascript(
+        "return ['start-date', 'end-date'].map(k => document.querySelector('input[id^=\"absence-' + k + '\"]').value).join('|')")
+    assert values == f"{start}|{start}", values
+    page.button(text="Save", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Edit Absence" not in _page_text(tb)[:300]:
+        assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:300]
+        time.sleep(2)
+
+
+def existing_absences(tb, fusion) -> str:
+    """The text of Time and Absences > Existing Absences."""
+    open_time_and_absences(tb, fusion)
+    fusion.click_action("Existing Absences")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Existing Absences" not in _page_text(tb)[:200]:
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+    time.sleep(3)  # the list fills in after the header
+    return _page_text(tb)
+
+
 def add_time_card(tb, fusion, day: str) -> str:
     """Open a new time card for the period that holds `day` (m/d/yy); return the period text."""
     open_time_and_absences(tb, fusion)

@@ -1056,6 +1056,22 @@
       "sha": "08b5c332902576d098299c88aabaaf7d0d01a89e"
     },
     {
+      "id": "oracle/test_tc67_create_absence.py::test_tc67_create_absence",
+      "file": "oracle/test_tc67_create_absence.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-67 Create Absence",
+      "description": "A Sick absence for today is listed in Existing Absences.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Check Existing Absences"
+      ],
+      "sha": "753bef31f4ae4bfad5f564830e962e6fcf27bd05"
+    },
+    {
       "id": "oracle/test_tc68_create_project_us_north_billable_no_burden.py::test_tc68_create_project_us_north_billable_no_burden",
       "file": "oracle/test_tc68_create_project_us_north_billable_no_burden.py",
       "path": "Oracle Fusion/oracle",
