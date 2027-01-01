@@ -1972,6 +1972,81 @@ def submit_time_card(tb, fusion) -> None:
         time.sleep(2)
 
 
+# Project Management (Projects > Project Management; its Tasks panel opens Redwood pages in a new tab)
+
+def rw_button(tb, label: str) -> None:
+    """Click the visible Redwood button whose aria-label, title or text is `label`."""
+    page = tb.web.page(title="*")
+    found = page.javascript(
+        "document.querySelectorAll('[data-tbx=\"btn\"]').forEach(e => e.removeAttribute('data-tbx'));"
+        "const b = Array.from(document.querySelectorAll('button, oj-button, a')).find(e => e.offsetParent &&"
+        f" (e.getAttribute('aria-label') || e.title || e.textContent).trim() === {json.dumps(label)});"
+        "if (b) { b.setAttribute('data-tbx', 'btn'); return 'ok'; } return '';")
+    assert found, f"No button {label!r}"
+    page.element(css='[data-tbx="btn"]').click()
+
+
+def open_project_management_task(tb, fusion, project: str, task: str) -> None:
+    """In Project Management, select `project` and open the Tasks panel link `task` (it opens in a new tab)."""
+    fusion.go_home()
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    page.link(id="groupNode_projects").click()
+    time.sleep(1)
+    page.link(id="itemNode_projects_pjt_project_management_0").click()
+    fusion.wait_ready()
+    projects = fusion.table("My Projects")
+    projects.click_cell(str(projects.find(project).row), "Project Number")  # the task links act on the selected project
+    time.sleep(1)
+    page.element(css='a[id$=":_FOTsr1:0:sdi2::disAcr"]', visible=True).click()  # the Tasks panel icon
+    time.sleep(2)
+    page.link(text=task, visible=True).click()
+    deadline = time.monotonic() + 60
+    while len(tb.web.pages()) < 2:
+        assert time.monotonic() < deadline, f"{task} did not open a new tab"
+        time.sleep(2)
+    tb.web.page(title="Manage Project Plan*").close_tab()  # keep one tab, so page(title="*") finds the new one
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while project not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+
+
+def redwood_rows(tb) -> list[str]:
+    """The text of each visible row of the Redwood list on the page."""
+    return tb.web.page(title="*").javascript(
+        "return Array.from(document.querySelectorAll('oj-table tbody tr, oj-list-view li[role=row]'))"
+        ".filter(e => e.offsetParent).map(r => r.innerText.replace(/\\s+/g, ' ').trim()).filter(x => x)"
+        ".join('\\n')").splitlines()
+
+
+def create_change_request(tb, fusion, name: str, number: str, description: str) -> None:
+    """On Manage Change Requests, create a Medium / Technical Issue change request, save it and return to the list."""
+    page = tb.web.page(title="*")
+    rw_button(tb, "Create Change Request")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while "Create Change Request" not in _page_text(tb)[:200]:
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+    rw_input(page, "Name", name)
+    rw_input(page, "Number", number)
+    rw_select(page, "Priority", "Medium")
+    rw_select(page, "Reason", "Technical Issue")
+    rw_input(page, "Description", description)
+    for label, value in [("Name", name), ("Number", number), ("Description", description)]:
+        assert rw_read(page, label) == value, (label, rw_read(page, label))
+    page.button(text="Save", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Last updated" not in _page_text(tb)[:400]:  # the saved request shows its name and update time
+        assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:400]
+        time.sleep(2)
+    page.button(text="Cancel", visible=True).click()
+    fusion.wait_ready()
+
+
 # Projects (Projects > Project Financial Management)
 
 def create_financial_project(tb, fusion, name: str, number: str, start: str, finish: str,
@@ -2092,8 +2167,10 @@ for (const l of Array.from(document.querySelectorAll('label, oj-label, span, div
   if (!visible(l) || l.children.length > 1 || l.textContent.trim() !== want) continue;
   let c = l;
   for (let k = 0; k < 6 && c; k++, c = c.parentElement) {
-    const inp = c.querySelector('input:not([type=checkbox]):not([id^=oj-searchselect-filter])');
-    if (!visible(inp)) continue;
+    // the first visible input or textarea after the label (not one that comes before it)
+    const inp = Array.from(c.querySelectorAll('input:not([type=checkbox]):not([id^=oj-searchselect-filter]), textarea'))
+      .find(e => visible(e) && (l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+    if (!inp) continue;
     const target = kind === 'select' ? inp.closest('oj-select-single, oj-c-select-single') : inp;
     if (!target) continue;
     document.querySelectorAll('[data-tbx="' + want + '"]').forEach(e => e.removeAttribute('data-tbx'));

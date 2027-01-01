@@ -45,6 +45,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc37_create_interorganization_transfer.py` | TC-37 Create Interorganization Transfer | Inventory Manager | Passing (~2 min) |
 | `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
+| `test_tc41_create_change_request.py` | TC-41 Create Change Request | Project Manager | Passing (~2 min) |
 | `test_tc40_assign_resources_to_project_tasks.py` | TC-40 Assign resources to project tasks | Project Manager | Passing (~6 min) |
 | `test_tc42_create_verify_delete_task_from_lead.py` | TC-42 Create , Verify and Delete Task from Lead | Sales Representative | Passing (~2.5 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
@@ -224,3 +225,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
 - **Business plans (TC-48).** CINDY.COCHRAN can create business plans. The
   app opens from the home page's Business Plans link; the plan and its
   objective open as dialogs on the Business Plans page.
+- **Project Management Tasks panel (TC-41).** The right-hand Tasks icon on
+  Project Management lists the tasks (Create Project, Manage Change Requests,
+  Manage Issues...). Each opens a Redwood page in a new tab for the project
+  selected in My Projects; the test closes the old tab. The qTest delete
+  steps are left out (no deletes for now); each TC-41 run leaves its change
+  request on the pod.
