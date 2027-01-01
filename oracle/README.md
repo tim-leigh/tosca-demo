@@ -70,6 +70,9 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc62_assign_employee_to_department_and_location.py` | TC-62 Assign Employee To Department and Location | HR Specialist | Passing (~5 min) |
 | `test_tc63_create_pack.py` | TC-63 Create Pack | Product Manager | Passing (~2 min) |
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
+| `test_tc68_create_project_us_north_billable_no_burden.py` | TC-68 Create new project with 'US North Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc69_create_project_us_south_billable_no_burden_document_space.py` | TC-69 Create new project with 'US South Billable no Burden - Document Space' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc71_expense_conference.py` | TC-71 Submit expense report against project for Conference expense | Project Manager | Passing (~2.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -268,12 +271,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   item. Manage Work Items can only link existing items. The other project
   managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
   for an extended period").
-- **Projects from templates (TC-50, TC-51, TC-58, TC-59).** Manage Projects > Create only
+- **Projects from templates (TC-50, TC-51, TC-58, TC-59, TC-68, TC-69).** Manage Projects > Create only
   offers Save and Continue, which opens the new project's financial plan; the
   tests close it with Save and Close. New projects start as Approved; the
   tests change them to Active from the Project Status link. TC-58's template
   (Multilevel PRBS for PEM Integration) starts projects as Active already.
-- **Project expenses (TC-52 to TC-55).** The tests sign in as AMY.MARLIN, whose
+- **Project expenses (TC-52 to TC-55, TC-71, TC-72).** The tests sign in as AMY.MARLIN, whose
   expense items have Project Number and Task Number (CD2001 / 1.0 by
   default); CASEY.BROWN's have none. Her project expense reports are routed
   to Karim Williams. The date is set to today (UTC). The qTest clean-up

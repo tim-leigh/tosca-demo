@@ -1056,6 +1056,40 @@
       "sha": "08b5c332902576d098299c88aabaaf7d0d01a89e"
     },
     {
+      "id": "oracle/test_tc68_create_project_us_north_billable_no_burden.py::test_tc68_create_project_us_north_billable_no_burden",
+      "file": "oracle/test_tc68_create_project_us_north_billable_no_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-68 Create new project with 'US North Billable no Burden' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "62f4ec68fa29be16db8dfdfb94b9a626df48e329"
+    },
+    {
+      "id": "oracle/test_tc69_create_project_us_south_billable_no_burden_document_space.py::test_tc69_create_project_us_south_billable_no_burden_document_space",
+      "file": "oracle/test_tc69_create_project_us_south_billable_no_burden_document_space.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-69 Create new project with 'US South Billable no Burden - Document Space' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "d10691d1046f5ae0ea47ff544937bab8d0fc7c08"
+    },
+    {
       "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",
       "file": "oracle/test_tc6_cancel_supplier_invoice.py",
       "path": "Oracle Fusion/oracle",
@@ -1072,6 +1106,24 @@
         "Cancel the invoice"
       ],
       "sha": "fb715cda822b182de37b8fe5f6eaf3a86da4ae8a"
+    },
+    {
+      "id": "oracle/test_tc71_expense_conference.py::test_tc71_expense_conference",
+      "file": "oracle/test_tc71_expense_conference.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-71 Submit expense report against project for Conference expense",
+      "description": "A Conference expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "b7ecf81b5b8718b8877a5076b19a3ebd85ac5030"
     },
     {
       "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",
