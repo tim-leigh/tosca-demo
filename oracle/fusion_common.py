@@ -58,6 +58,7 @@ DEFAULT_USERS.update(
         "PROJECT_MANAGER": "AMY.MARLIN",  # alternates: ALAN.JAMES, MARY.WHITAKER
         "LINE_MANAGER": "DONALD.GRAY",  # Amy Marlin's manager; approves her time cards
         "GENERAL_ACCOUNTANT": "ART.RATCLIFFE",  # GL Accountant; KERRY.LANE is inactive; alternate: HANNAH.BROWN
+        "HR_SPECIALIST": "LINDA.CAIRNS",  # alternates: BETTY.ANDERSON, PAUL.CARLSON
         "PRODUCT_MANAGER": "KEVIN.SCHOTT",  # CASEY.BROWN sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are inactive
     }
 )
@@ -2536,6 +2537,210 @@ def add_item_to_change_order(tb, fusion, item: str, change_order: str, organizat
         assert time.monotonic() < deadline, fusion.errors() or fusion.page_title()
         time.sleep(2)
     return _page_text(tb)
+
+
+# HR (My Client Groups > New Person and Person Management)
+
+def _tag_table_input(tb, table: str, suffix: str, name: str) -> str:
+    """Mark the visible input whose id ends with `suffix` inside the ADF table `table` with data-tbx=`name`."""
+    found = tb.web.page(title="*").javascript(
+        "const t = Array.from(document.querySelectorAll('table,div')).find(e => e.offsetParent &&"
+        f" (e.getAttribute('summary') || e.getAttribute('aria-label') || '') === {json.dumps(table)});"
+        "if (!t) return '';"
+        f"const i = Array.from(t.querySelectorAll('input')).find(e => e.offsetParent && e.id.endsWith({json.dumps(suffix)}));"
+        f"if (!i) return ''; i.setAttribute('data-tbx', {json.dumps(name)}); return 'ok';")
+    assert found, f"No input {suffix!r} in table {table!r}"
+    return f'[data-tbx="{name}"]'
+
+
+def _pick_from_search_dialog(fusion, field: str, value: str, column: str) -> None:
+    """In an open "Search and Select" dialog, search `field` = `value` and pick the row whose `column` is `value`."""
+    fusion.fill(field, value)
+    fusion.confirm_dialog("Search")
+    fusion.wait_ready()
+    results = fusion.table("Results")
+    rows = [results.record_at(i)[column] for i in range(1, results.row_count() + 1)]
+    assert value in rows, f"{value!r} not found: {rows}"
+    results.click_row(str(rows.index(value) + 1))
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+
+
+def hire_employee(tb, fusion, first: str, last: str, birth_date: str, email: str, salary: str) -> None:
+    """New Person > Hire an Employee in US1 Legal Entity (New York address, work phone and email, US1 Annual Salary)."""
+    page = tb.web.page(title="*")
+    with tb.group("Identification"):
+        fusion.go_home()
+        fusion.wait_ready()
+        fusion.navigate("My Client Groups > New Person")
+        fusion.wait_ready()
+        page.link(text="Hire an Employee", visible=True, index=2).click()  # the first is the task's icon
+        fusion.wait_ready()
+        deadline = time.monotonic() + 60
+        while "Hire an Employee: Identification" not in _page_text(tb):
+            assert time.monotonic() < deadline, _page_text(tb)[:300]
+            time.sleep(2)
+        assert fusion.read("Hire Date"), "Hire Date did not default"
+        fusion.select("Hire Action", "Hire")
+        fusion.wait_ready()
+        fusion.select("Hire Reason", "Mergers & Aquisitions")  # sic
+        fusion.fill("Legal Employer", "US1 Legal Entity")
+        fusion.wait_ready()
+        fusion.fill("Last Name", last)
+        fusion.fill("First Name", first)
+        fusion.select("Title", "Mr.")
+        fusion.select("Gender", "Male")
+        fusion.set_date("Date of Birth", birth_date)
+        fusion.wait_ready()
+        for label, value in [("Hire Action", "Hire"), ("Legal Employer", "US1 Legal Entity"), ("Last Name", last),
+                             ("First Name", first), ("Date of Birth", birth_date)]:
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        fusion.click_action("Next")
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        if dialog and "Matching" in dialog.title:  # continue without choosing a match
+            fusion.confirm_dialog("Continue")
+            fusion.wait_ready()
+
+    with tb.group("Person Information"):
+        assert "Hire an Employee: Person Information" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+        fusion.fill("Address Line 1", "123 ELM ST")
+        fusion.fill("ZIP Code", "10001")  # fills State NY, City Manhattan and County New York
+        fusion.wait_ready()
+        assert (fusion.read("State"), fusion.read("City"), fusion.read("County")) == ("NY", "Manhattan", "New York")
+        fusion.select("Marital Status", "Single")
+        fusion.table("Phone Details").add_row()
+        fusion.wait_ready()
+        page.element(css=_tag_table_input(tb, "Phone Details", ":soc1::content", "phone-type"), visible=True).input(
+            "Work Phone", then="TAB")
+        fusion.wait_ready()
+        page.element(css=_tag_table_input(tb, "Phone Details", ":it3::content", "phone"), visible=True).input(
+            "1234567", then="TAB")
+        fusion.wait_ready()
+        # The Country Code list loads lazily; its Search... dialog finds United States.
+        page.element(css=_tag_table_input(tb, "Phone Details", ":iclov1::content", "phone-cc"), visible=True).click()
+        tb.web.page(title="*").javascript(
+            "const t = Array.from(document.querySelectorAll('table,div')).find(e => e.offsetParent &&"
+            " (e.getAttribute('summary') || e.getAttribute('aria-label') || '') === 'Phone Details');"
+            "Array.from(t.querySelectorAll('a')).find(e => e.offsetParent && /iclov1.*lovIconId/.test(e.id))"
+            ".setAttribute('data-tbx', 'phone-cc-lov');")
+        page.element(css='[data-tbx="phone-cc-lov"]').click()
+        time.sleep(2)
+        page.link(text="Search...", visible=True).click()
+        fusion.wait_ready()
+        _pick_from_search_dialog(fusion, "Country", "United States", "Country")
+        fusion.table("Email Details").add_row()
+        fusion.wait_ready()
+        page.element(css=_tag_table_input(tb, "Email Details", ":soc1::content", "email-type"), visible=True).input(
+            "Work Email", then="TAB")
+        fusion.wait_ready()
+        page.element(css=_tag_table_input(tb, "Email Details", ":it1::content", "email"), visible=True).input(
+            email, then="TAB")
+        fusion.wait_ready()
+        phone = fusion.table("Phone Details").record_at(1)
+        assert (phone["Type"], phone["Country Code"], phone["Number"]) == ("Work Phone", "United States 1", "1234567"), phone
+        mail = fusion.table("Email Details").record_at(1)
+        assert (mail["Type"], mail["Email"]) == ("Work Email", email), mail
+        assert not fusion.errors(), fusion.errors()
+        fusion.click_action("Next")
+        fusion.wait_ready()
+
+    with tb.group("Employment Information"):
+        assert "Hire an Employee: Employment Information" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+        for label, value in [("I-9 Status", "Verified"), ("E-Verify Status", "Employment Authorized"),
+                             ("Business Unit", "US1 Business Unit")]:
+            fusion.fill(label, value)
+            fusion.wait_ready()
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        assert fusion.read("Assignment Status") == "Active - Payroll Eligible", fusion.read("Assignment Status")
+        fusion.click_action("Next")
+        fusion.wait_ready()
+
+    with tb.group("Compensation"):
+        assert "Hire an Employee: Compensation" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+        fusion.fill("Salary Basis", "US1 Annual Salary")
+        fusion.wait_ready()
+        fusion.fill("Salary Amount", salary)
+        fusion.wait_ready()
+        assert fusion.read("Salary Basis") == "US1 Annual Salary" and amount(fusion.read("Salary Amount")) == float(salary)
+        fusion.click_action("Next")
+        fusion.wait_ready()
+
+    with tb.group("Review and submit"):
+        text = _page_text(tb)
+        assert "Hire an Employee: Review" in text and "US1 Annual Salary" in text and "USD" in text, text[:300]
+        _submit_hr_request(fusion)
+
+
+def _submit_hr_request(fusion) -> None:
+    """Submit an HR request: confirm the warning and close the confirmation."""
+    fusion.click_action("Submit")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "will be submitted" in dialog.body_text, dialog or fusion.errors()
+    fusion.confirm_dialog("Yes")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "The request was submitted" in dialog.body_text, dialog or fusion.errors()
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+
+
+def find_person(tb, fusion, last: str, timeout_s: int = 300) -> dict:
+    """Person Management: search Name = `last` until one person is found (new hires take a minute); return the row."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.go_home()
+        fusion.wait_ready()
+        fusion.navigate("My Client Groups > Person Management")
+        fusion.wait_ready()
+        fusion.fill("Name", last)
+        fusion.click_action("Search")
+        fusion.wait_ready()
+        results = fusion.table("Search Results")
+        rows = [results.record_at(i) for i in range(1, results.row_count() + 1)]
+        if rows:
+            assert len(rows) == 1, rows
+            return rows[0]
+        assert time.monotonic() < deadline, f"No person named {last!r} after {timeout_s} s"
+        time.sleep(20)
+
+
+def change_assignment(tb, fusion, name: str, department: str, location: str) -> None:
+    """Open `name` from Person Management results; Edit > Update (Assignment Change) to `department` and `location`."""
+    page = tb.web.page(title="*")
+    page.link(text=name, visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Employment" not in fusion.page_title():
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+    page.element(css='[id$=":Manag1:0:AP1:edit"] a', visible=True, index=1).click()  # the assignment's Edit menu
+    time.sleep(1)
+    _click_menu_item(tb, "Update")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Update Employment", dialog
+    assert fusion.read("Effective Start Date"), "Effective Start Date did not default"
+    fusion.select("Action", "Assignment Change")
+    fusion.wait_ready()
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    assert "Edit Employment: Assignment Change" in _page_text(tb), fusion.errors() or _page_text(tb)[:300]
+    # The department's name must be exact; its list only offers Search..., so use the search dialog.
+    fusion.click_action("Search Departments")
+    time.sleep(2)
+    page.link(text="Search...", visible=True).click()
+    fusion.wait_ready()
+    _pick_from_search_dialog(fusion, "Name", department, "Name")
+    fusion.fill("Location", location)
+    fusion.wait_ready()
+    assert (fusion.read("Department"), fusion.read("Location")) == (department, location), fusion.errors()
+    fusion.click_action("Review")
+    fusion.wait_ready()
+    text = _page_text(tb)
+    assert f"Department {department}" in text and f"Location {location}" in text, text[:500]
+    _submit_hr_request(fusion)
 
 
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)

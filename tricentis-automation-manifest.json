@@ -1006,6 +1006,23 @@
       "sha": "dffdc5278375f12a815d0ea3db77f8451f4a659b"
     },
     {
+      "id": "oracle/test_tc62_assign_employee_to_department_and_location.py::test_tc62_assign_employee_to_department_and_location",
+      "file": "oracle/test_tc62_assign_employee_to_department_and_location.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-62 Assign Employee To Department and Location",
+      "description": "A new hire's assignment moves to department HCM US in Chicago.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the new hire",
+        "Check the department and location"
+      ],
+      "sha": "419a28fe9e2f0409971733f499c1a3012b71b385"
+    },
+    {
       "id": "oracle/test_tc63_create_pack.py::test_tc63_create_pack",
       "file": "oracle/test_tc63_create_pack.py",
       "path": "Oracle Fusion/oracle",

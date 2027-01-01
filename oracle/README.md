@@ -67,6 +67,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc59_create_project_us_east_billable_no_burden.py` | TC-59 Create new project with 'US East Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc60_create_call_report.py` | TC-60 Create Call Report | Sales Representative | Passing (~1 min) |
 | (none) | TC-61 Attempt to open an already open period | General Accountant | Blocked: no ledger's current period is Open (see below) |
+| `test_tc62_assign_employee_to_department_and_location.py` | TC-62 Assign Employee To Department and Location | HR Specialist | Passing (~5 min) |
 | `test_tc63_create_pack.py` | TC-63 Create Pack | Product Manager | Passing (~2 min) |
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
 
@@ -92,7 +93,8 @@ are `KYLE.HUTCHINS` (contracts), `TIFFANY.IRVING` (requisitions over the
 limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). TC-34 signs in as the
 Sales Representative `CINDY.COCHRAN`, TC-36 as the Channel Operations Manager
 `BILL.CROSS`, TC-40 as the Project Manager `AMY.MARLIN`. TC-45 signs in as the
-Product Manager `KEVIN.SCHOTT`. Override one with
+Product Manager `KEVIN.SCHOTT`. TC-61 uses the GL Accountant `ART.RATCLIFFE` and
+TC-62 the HR Specialist `LINDA.CAIRNS`. Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
@@ -291,3 +293,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   needs a ledger whose current period is already Open; here Open Current
   Period would really open JAN-27, a pod setup change, so the test is not
   written. It can be once a current period is Open.
+- **Hire and assignment change (TC-62).** The test hires its own employee
+  (US1 Legal Entity, New York address, work phone and @example.com email,
+  US1 Annual Salary) on every run, so no existing person is changed and there
+  is no original department or location to restore. The optional National
+  Identifier (SSN) row is left out. The department is "HCM US" on the pod;
+  the department list only offers Search..., so the test uses its search
+  dialog. New hires and assignment changes show in Person Management after a
+  minute or so; the test searches until they do. Each run leaves one hired
+  employee (Tbox<timestamp>, TBoxHire).
