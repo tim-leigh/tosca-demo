@@ -1757,6 +1757,70 @@ def create_account(tb, fusion, name: str, employees: str, contact: str, address:
         assert not fusion.errors(), fusion.errors()
 
 
+# Business plans (Sales > Business Plans)
+
+def open_business_plans(tb, fusion) -> None:
+    fusion.go_home()
+    fusion.wait_ready()
+    tb.web.page(title="*").link(id="itemNode_SalesBusinessPlans_0").click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Create Business Plan" not in _page_text(tb):
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+
+
+def create_business_plan(tb, fusion, name: str, account: str, plan_type: str = "Regional") -> None:
+    """Create a Draft business plan; it stays open in the Edit Business Plan dialog."""
+    open_business_plans(tb, fusion)
+    fusion.click_action("Create Business Plan")
+    fusion.wait_ready()
+    fusion.fill("Name", name)
+    fusion.fill("Account", account)  # autocompletes on Tab
+    fusion.wait_ready()
+    fusion.fill("Description", name)
+    fusion.select("Type", plan_type)
+    fusion.select("Status", "Draft")
+    fusion.wait_ready()
+    for label, value in [("Name", name), ("Account", account), ("Type", plan_type), ("Status", "Draft")]:
+        assert fusion.read(label) == value, (label, fusion.read(label))
+    fusion.confirm_dialog("Save and Continue")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and f"Edit Business Plan: {name}" in dialog.body_text, dialog or fusion.errors()
+
+
+def add_plan_objective(tb, fusion, name: str, objective_type: str) -> None:
+    """Create an objective on the open business plan, save it and return to the plan."""
+    fusion.confirm_dialog("Create Objective")
+    fusion.wait_ready()
+    fusion.fill("Name", name)
+    fusion.fill("Description", name)
+    fusion.select("Type", objective_type)
+    fusion.wait_ready()
+    assert fusion.read("Type") == objective_type, fusion.read("Type")
+    fusion.confirm_dialog("Save and Continue")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and f"Edit Objective:{name}" in dialog.body_text.replace(": ", ":"), dialog or fusion.errors()
+    fusion.confirm_dialog("Save")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    fusion.confirm_dialog("Save and Close")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "Edit Business Plan:" in dialog.body_text, dialog
+
+
+def find_business_plans(tb, fusion, name: str) -> list[dict]:
+    """Search the Business Plans list for `name`; return the rows."""
+    page = tb.web.page(title="*")
+    page.element(css='input[id$=":searchf:srchit::content"]', visible=True).input(name, then="ENTER")
+    fusion.wait_ready()
+    plans = fusion.table("Business Plans")
+    return [plans.record_at(i) for i in range(1, plans.row_count() + 1)]
+
+
 # Partners (Partner Management > Partners)
 
 def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_name: str) -> None:

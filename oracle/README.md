@@ -49,6 +49,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc42_create_verify_delete_task_from_lead.py` | TC-42 Create , Verify and Delete Task from Lead | Sales Representative | Passing (~2.5 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 | `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
+| `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -220,3 +221,6 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   `AP_ACCOUNTING_DATE=12/31/26` so `create_invoice` puts the invoice in the
   last open period (header Show More > Accounting tab > Accounting Date).
   The same will happen at each month end while periods are not opened ahead.
+- **Business plans (TC-48).** CINDY.COCHRAN can create business plans. The
+  app opens from the home page's Business Plans link; the plan and its
+  objective open as dialogs on the Business Plans page.

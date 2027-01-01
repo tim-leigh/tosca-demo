@@ -697,6 +697,22 @@
       "sha": "d0f2a77c419ec8a97e89e71b9eabf4aadafb2f0c"
     },
     {
+      "id": "oracle/test_tc48_create_business_plan_with_objective.py::test_tc48_create_business_plan_with_objective",
+      "file": "oracle/test_tc48_create_business_plan_with_objective.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-48 Create Business Plan with objective",
+      "description": "A Draft business plan with a Marketing Event objective is listed.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Save the plan and find it"
+      ],
+      "sha": "808204e647c4bb6d7c79e72ea1913bed91136b3a"
+    },
+    {
       "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
       "file": "oracle/test_tc4_auto_approve_requisition.py",
       "path": "Oracle Fusion/oracle",
