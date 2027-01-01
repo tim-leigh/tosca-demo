@@ -56,6 +56,10 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
 | `test_tc50_create_project_us_billable_no_burden_capital.py` | TC-50 Create new project with 'US Billable no burden - Capital' template. | Project Manager | Passing (~2 min) |
 | `test_tc51_create_project_us_billable_with_burden.py` | TC-51 Create new project with 'US Billable with Burden' template. | Project Manager | Passing (~2 min) |
+| `test_tc52_expense_air.py` | TC-52 Submit expense report against project for Air expense | Project Manager | Passing (~2.5 min) |
+| `test_tc53_expense_breakfast.py` | TC-53 Submit expense report against project for Breakfast expense | Project Manager | Passing (~2.5 min) |
+| `test_tc54_expense_car_rent_fuel.py` | TC-54 Submit expense report against project for Car Rent Fuel expense | Project Manager | Passing (~2.5 min) |
+| `test_tc55_expense_car_rent.py` | TC-55 Submit expense report against project for Car Rent expense | Project Manager | Passing (~2.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -257,3 +261,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   offers Save and Continue, which opens the new project's financial plan; the
   tests close it with Save and Close. New projects start as Approved; the
   tests change them to Active from the Project Status link.
+- **Project expenses (TC-52 to TC-55).** The tests sign in as AMY.MARLIN, whose
+  expense items have Project Number and Task Number (CD2001 / 1.0 by
+  default); CASEY.BROWN's have none. Her project expense reports are routed
+  to Karim Williams. The date is set to today (UTC). The qTest clean-up
+  steps (withdraw and delete the report, delete the item) are left out: no
+  deletes for now, so each run leaves one submitted report.
