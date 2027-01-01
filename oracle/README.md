@@ -50,6 +50,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc42_create_verify_delete_task_from_lead.py` | TC-42 Create , Verify and Delete Task from Lead | Sales Representative | Passing (~2.5 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 | `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
+| `test_tc47_create_issue.py` | TC-47 Create Issue | Project Manager | Passing (~4 min) |
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
@@ -231,3 +232,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   selected in My Projects; the test closes the old tab. The qTest delete
   steps are left out (no deletes for now); each TC-41 run leaves its change
   request on the pod.
+- **Project issues (TC-47).** Manage Issues (ADF, same tab) has no Create
+  Issue task; the test uses its Create button. The default "Open action
+  items" filter hides a new issue, so the test removes it before searching,
+  and the search can take a minute or two to find it. The qTest delete steps
+  are left out (no deletes for now); each TC-47 run leaves its issue.

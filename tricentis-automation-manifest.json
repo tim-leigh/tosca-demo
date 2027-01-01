@@ -713,6 +713,22 @@
       "sha": "d0f2a77c419ec8a97e89e71b9eabf4aadafb2f0c"
     },
     {
+      "id": "oracle/test_tc47_create_issue.py::test_tc47_create_issue",
+      "file": "oracle/test_tc47_create_issue.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-47 Create Issue",
+      "description": "A new project issue is found by its summary.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the issue"
+      ],
+      "sha": "7f8e45f28051cbe9a506c4d6391eee6087eae291"
+    },
+    {
       "id": "oracle/test_tc48_create_business_plan_with_objective.py::test_tc48_create_business_plan_with_objective",
       "file": "oracle/test_tc48_create_business_plan_with_objective.py",
       "path": "Oracle Fusion/oracle",

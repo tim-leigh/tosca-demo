@@ -2001,11 +2001,16 @@ def open_project_management_task(tb, fusion, project: str, task: str) -> None:
     page.element(css='a[id$=":_FOTsr1:0:sdi2::disAcr"]', visible=True).click()  # the Tasks panel icon
     time.sleep(2)
     page.link(text=task, visible=True).click()
+    # Redwood tasks open in a new tab, ADF ones (Manage Issues) in this one.
     deadline = time.monotonic() + 60
-    while len(tb.web.pages()) < 2:
-        assert time.monotonic() < deadline, f"{task} did not open a new tab"
+    while True:
+        tabs = tb.web.pages()
+        if len(tabs) > 1 or not tabs[0].title.startswith("Manage Project Plan"):
+            break
+        assert time.monotonic() < deadline, f"{task} did not open"
         time.sleep(2)
-    tb.web.page(title="Manage Project Plan*").close_tab()  # keep one tab, so page(title="*") finds the new one
+    if len(tabs) > 1:
+        tb.web.page(title="Manage Project Plan*").close_tab()  # keep one tab, so page(title="*") finds the new one
     fusion.wait_ready()
     deadline = time.monotonic() + 60
     while project not in _page_text(tb):
@@ -2045,6 +2050,43 @@ def create_change_request(tb, fusion, name: str, number: str, description: str) 
         time.sleep(2)
     page.button(text="Cancel", visible=True).click()
     fusion.wait_ready()
+
+
+def create_project_issue(tb, fusion, summary: str, need_by: str, description: str) -> None:
+    """On Manage Issues (ADF), create a General / Medium / New issue and save it."""
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    fusion.fill("Summary", summary)
+    fusion.select("Priority", "Medium")
+    fusion.select("Status", "New")
+    fusion.set_date("Need-by Date", need_by)
+    fusion.fill("Description", description)
+    fusion.wait_ready()
+    for label, value in [("Summary", summary), ("Type", "General"), ("Priority", "Medium"),
+                         ("Status", "New"), ("Need-by Date", need_by)]:
+        assert fusion.read(label) == value, (label, fusion.read(label))
+    fusion.click_action("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+
+
+def find_project_issue(tb, fusion, summary: str, timeout_s: int = 180) -> str:
+    """Search Manage Issues for `summary` (the default "Open action items" filter hides new issues); return its row text."""
+    deadline = time.monotonic() + timeout_s
+    removed = False
+    while True:
+        if not removed and "Open action items" in _page_text(tb):
+            fusion.click_action("Remove Filter: Open action items")
+            fusion.wait_ready()
+            removed = True
+        fusion.search("Sea&rch", summary)
+        fusion.wait_ready()
+        text = _page_text(tb)
+        found = re.search(rf"\w+ {re.escape(summary)} Status \S+ Owner .+? Due \S+", text)
+        if found:
+            return found.group(0)
+        assert time.monotonic() < deadline, f"Issue {summary!r} not found: {text[text.find('Sort By'):][:300]}"
+        time.sleep(15)
 
 
 # Projects (Projects > Project Financial Management)
