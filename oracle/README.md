@@ -54,6 +54,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | (none) | TC-46 Create Deliverables | Project Manager | Blocked: no Manage Deliverables for the available project managers (see below) |
 | `test_tc47_create_issue.py` | TC-47 Create Issue | Project Manager | Passing (~4 min) |
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
+| `test_tc49_assign_item_to_new_organization.py` | TC-49 Assign Item to New Organization | Product Manager | Passing (~4 min) |
 | `test_tc50_create_project_us_billable_no_burden_capital.py` | TC-50 Create new project with 'US Billable no burden - Capital' template. | Project Manager | Passing (~2 min) |
 | `test_tc51_create_project_us_billable_with_burden.py` | TC-51 Create new project with 'US Billable with Burden' template. | Project Manager | Passing (~2 min) |
 | `test_tc52_expense_air.py` | TC-52 Submit expense report against project for Air expense | Project Manager | Passing (~2.5 min) |
@@ -267,3 +268,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   to Karim Williams. The date is set to today (UTC). The qTest clean-up
   steps (withdraw and delete the report, delete the item) are left out: no
   deletes for now, so each run leaves one submitted report.
+- **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
+  TC-45). The Assign to Organizations mass change runs as a process; the test
+  searches Manage Items until the item shows in organization 001. The search
+  region collapses after each search, so the test expands it again.

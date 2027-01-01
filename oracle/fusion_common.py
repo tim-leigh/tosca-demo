@@ -2299,6 +2299,59 @@ def create_pim_item(tb, fusion, item: str, description: str, organization: str =
             time.sleep(2)
 
 
+def search_pim_items(tb, fusion, item: str) -> list[dict]:
+    """Search Manage Items (already open) for `item`; return the result rows (one per organization)."""
+    expand = tb.web.page(title="*").element(css='a[title="Expand Advanced Search"]', visible=True)
+    if expand.count():  # the search region collapses after a search or a mass change
+        expand.click()
+        fusion.wait_ready()
+    fusion.fill("Item", item)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    results = fusion.table("Item Search Results")
+    return [r for r in (results.record_at(i) for i in range(1, results.row_count() + 1)) if r["Item"] == item]
+
+
+def assign_item_to_organization(tb, fusion, item: str, organization_code: str) -> str:
+    """Manage Items: Manage Item Mass Changes > Assign to Organizations for `item`; return the process message."""
+    fusion.open_task("Manage Items")
+    fusion.wait_ready()
+    rows = search_pim_items(tb, fusion, item)
+    assert rows, f"{item} not found in Manage Items"
+    results = fusion.table("Item Search Results")
+    results.click_cell(str(results.find(item).row), "Organization")  # select the row (not its item link)
+    time.sleep(1)
+    fusion.click_menu("Manage Item Mass Changes > Assign to Organizations")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Assign Items to Organizations", dialog
+    fusion.confirm_dialog("Select and Add")
+    fusion.wait_ready()
+    fusion.fill("Organization Code", organization_code)
+    fusion.confirm_dialog("Search")
+    fusion.wait_ready()
+    organizations = fusion.table("Item Organization")
+    organizations.click_row(organization_code)
+    fusion.confirm_dialog("Apply")
+    fusion.wait_ready()
+    fusion.confirm_dialog("Done")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Assign Items to Organizations", dialog
+    assert f" {organization_code} " in f" {dialog.body_text} ", dialog.body_text[:400]
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Process Details", dialog
+    fusion.confirm_dialog("Submit")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "was submitted" in dialog.body_text, dialog
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    return dialog.body_text
+
+
 def add_item_to_change_order(tb, fusion, item: str, change_order: str, organization: str = "000") -> str:
     """Manage Items: add `item` to the existing change order and open it (Save and Edit); return its page text."""
     fusion.open_task("Manage Items")

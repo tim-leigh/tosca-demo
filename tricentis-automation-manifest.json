@@ -762,6 +762,22 @@
       "sha": "808204e647c4bb6d7c79e72ea1913bed91136b3a"
     },
     {
+      "id": "oracle/test_tc49_assign_item_to_new_organization.py::test_tc49_assign_item_to_new_organization",
+      "file": "oracle/test_tc49_assign_item_to_new_organization.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-49 Assign Item to New Organization",
+      "description": "A new item assigned to organization 001 is listed there.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item"
+      ],
+      "sha": "bc07fb186a503c35f7be4ae416c559d0060bce4b"
+    },
+    {
       "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
       "file": "oracle/test_tc4_auto_approve_requisition.py",
       "path": "Oracle Fusion/oracle",
