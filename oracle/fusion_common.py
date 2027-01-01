@@ -2126,6 +2126,29 @@ def create_financial_project(tb, fusion, name: str, number: str, start: str, fin
     assert plan.record_at(1)["Task Name"] == name, plan.record_at(1)
 
 
+def my_financial_project(fusion, name: str) -> dict:
+    """The row of project `name` in Manage Projects (My Projects) after the plan is closed."""
+    results = fusion.table("Search Results")
+    rows = [results.record_at(i) for i in range(1, results.row_count() + 1)]
+    found = [r for r in rows if r["Project Name"] == name]
+    assert found, f"Project {name!r} not in My Projects: {[r['Project Name'] for r in rows]}"
+    return found[0]
+
+
+def change_project_status(fusion, name: str, status: str) -> None:
+    """Click the project's Project Status in Manage Projects and change it to `status`."""
+    results = fusion.table("Search Results")
+    results.click_cell(str(results.find(name).row), "Project Status")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Change Project Status", dialog
+    fusion.select("To", status)
+    fusion.wait_ready()
+    fusion.confirm_dialog("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.dialog() and not fusion.errors(), fusion.dialog() or fusion.errors()
+
+
 def _plan_rows(fusion) -> list[dict]:
     plan = fusion.table("Manage Project Plan")
     return [plan.record_at(i) for i in range(1, plan.row_count() + 1)]

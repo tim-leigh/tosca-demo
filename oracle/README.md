@@ -54,6 +54,8 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | (none) | TC-46 Create Deliverables | Project Manager | Blocked: no Manage Deliverables for the available project managers (see below) |
 | `test_tc47_create_issue.py` | TC-47 Create Issue | Project Manager | Passing (~4 min) |
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
+| `test_tc50_create_project_us_billable_no_burden_capital.py` | TC-50 Create new project with 'US Billable no burden - Capital' template. | Project Manager | Passing (~2 min) |
+| `test_tc51_create_project_us_billable_with_burden.py` | TC-51 Create new project with 'US Billable with Burden' template. | Project Manager | Passing (~2 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -251,3 +253,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   item. Manage Work Items can only link existing items. The other project
   managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
   for an extended period").
+- **Projects from templates (TC-50, TC-51).** Manage Projects > Create only
+  offers Save and Continue, which opens the new project's financial plan; the
+  tests close it with Save and Close. New projects start as Approved; the
+  tests change them to Active from the Project Status link.

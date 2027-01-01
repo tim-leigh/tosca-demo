@@ -781,6 +781,40 @@
       "sha": "47d33dd7bc716caaf57319cdd700ac8654839a08"
     },
     {
+      "id": "oracle/test_tc50_create_project_us_billable_no_burden_capital.py::test_tc50_create_project_us_billable_no_burden_capital",
+      "file": "oracle/test_tc50_create_project_us_billable_no_burden_capital.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-50 Create new project with 'US Billable no burden - Capital' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "8b0f672add470f2b949d7c11680dad5d64292886"
+    },
+    {
+      "id": "oracle/test_tc51_create_project_us_billable_with_burden.py::test_tc51_create_project_us_billable_with_burden",
+      "file": "oracle/test_tc51_create_project_us_billable_with_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-51 Create new project with 'US Billable with Burden' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "a5226bd20a2f6c7896022df223201b13fbc1d68b"
+    },
+    {
       "id": "oracle/test_tc5_auto_create_po_from_requisition.py::test_tc5_auto_create_po_from_requisition",
       "file": "oracle/test_tc5_auto_create_po_from_requisition.py",
       "path": "Oracle Fusion/oracle",
