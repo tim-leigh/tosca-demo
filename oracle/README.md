@@ -78,6 +78,10 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc70_create_deal_registration.py` | TC-70 Create Deal Registration | Channel Operations Manager | Passing (~1.5 min) |
 | `test_tc71_expense_conference.py` | TC-71 Submit expense report against project for Conference expense | Project Manager | Passing (~2.5 min) |
 | `test_tc72_expense_dinner.py` | TC-72 Submit expense report against project for Dinner expense | Project Manager | Passing (~3 min) |
+| `test_tc74_expense_entertainment.py` | TC-74 Submit expense report against project for Entertainment expense | Project Manager | Passing (~2.5 min) |
+| `test_tc77_create_lead.py` | TC-77 Create Lead | Sales Representative | Passing (~1.5 min) |
+| `test_tc78_create_project_us_south_billable_no_burden.py` | TC-78 Create new project with 'US South Billable no burden' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -276,12 +280,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   item. Manage Work Items can only link existing items. The other project
   managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
   for an extended period").
-- **Projects from templates (TC-50, TC-51, TC-58, TC-59, TC-68, TC-69).** Manage Projects > Create only
+- **Projects from templates (TC-50, TC-51, TC-58, TC-59, TC-68, TC-69, TC-78, TC-79).** Manage Projects > Create only
   offers Save and Continue, which opens the new project's financial plan; the
   tests close it with Save and Close. New projects start as Approved; the
   tests change them to Active from the Project Status link. TC-58's template
   (Multilevel PRBS for PEM Integration) starts projects as Active already.
-- **Project expenses (TC-52 to TC-55, TC-71, TC-72).** The tests sign in as AMY.MARLIN, whose
+- **Project expenses (TC-52 to TC-55, TC-71 to TC-74).** The tests sign in as AMY.MARLIN, whose
   expense items have Project Number and Task Number (CD2001 / 1.0 by
   default); CASEY.BROWN's have none. Her project expense reports are routed
   to Karim Williams. The Dinner report (TC-72, itemized as a Dinner Employee
