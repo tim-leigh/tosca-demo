@@ -207,8 +207,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   (qTest names the Channel Operations Manager). The pack's LOV search puts the
   contact's name in the search dialog's Account field and finds nothing, so
   the test types Darvin Morton into Primary Contact, which autocompletes.
-- **Lead tasks (TC-42).** The test deletes only the task it created in the same
-  run (the qTest step). "Today" is the pod's date, read from the new lead's
+- **Lead tasks (TC-42).** The qTest delete steps (Delete Task, check it is
+  gone) are left out: no deletes for now. Each run leaves its lead and task on
+  the pod. "Today" is the pod's date, read from the new lead's
   Creation Date, because the pod runs on US Pacific time. The task opens in
   an Edit Task dialog whose Actions menu (Delete Task) is separate from the
   lead page's.

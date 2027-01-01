@@ -1621,21 +1621,6 @@ def open_lead_activities(tb, fusion, lead: str) -> list[dict]:
     return [activities.record_at(i) for i in range(1, activities.row_count() + 1)]
 
 
-def delete_open_task(tb, fusion) -> None:
-    """Delete the task open in the Edit Task dialog (Actions > Delete Task > Yes)."""
-    page = tb.web.page(title="*")
-    # The lead page has its own Actions menu; the task dialog's is nested under r2:0.
-    page.element(css='[id$=":r2:0:pt1:object-subtitle:actions-menu-btn"] a', visible=True, index=1).click()
-    time.sleep(1)
-    _click_menu_item(tb, "Delete Task")
-    fusion.wait_ready()
-    dialog = fusion.dialog()
-    assert dialog and "Yes" in dialog.buttons, dialog
-    fusion.confirm_dialog("Yes")
-    fusion.wait_ready()
-    assert not fusion.errors(), fusion.errors()
-
-
 # Accounts (Sales > Accounts)
 
 def create_account(tb, fusion, name: str, employees: str, contact: str, address: str, city: str) -> None:

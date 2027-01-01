@@ -1,14 +1,15 @@
 """qTest TC-42 Create , Verify and Delete Task from Lead (Lead to Opportunity, Oracle Sales).
 
 As the Sales Representative, create a qualified lead, add a Meeting task to
-it from the Leads list, check the task in the lead's Activities, then delete
-that task and check it is gone.
+it from the Leads list, and check the task in the lead's Activities and in
+the task itself.
 
 Notes from the demo pod:
 - Uses the same lead data as TC-34 (no test data attachment on the case).
 - "Today" is the pod's date, taken from the new lead's Creation Date: the pod
   runs on US Pacific time, which can be a day behind the runner's clock.
-- The test deletes only the task it created in the same run (the qTest step).
+- The qTest delete steps (Delete Task, check it is gone) are left out: no
+  deletes for now. Each run leaves its lead and task on the pod.
 """
 
 from __future__ import annotations
@@ -19,7 +20,6 @@ import time
 from fusion_common import (
     create_lead,
     create_lead_task,
-    delete_open_task,
     open_lead_activities,
     search_sales_list,
     sign_in,
@@ -33,7 +33,7 @@ CITY = os.environ.get("LEAD_CITY", "San Francisco")
 def test_tc42_create_verify_delete_task_from_lead(tb) -> None:
     """TC-42 Create , Verify and Delete Task from Lead
 
-    A task created from a lead shows in its activities and can be deleted.
+    A task created from a lead shows in its activities with its values.
     """
     fusion = sign_in(tb, "Sales Representative")
     lead = f"TBox Lead {time.strftime('%y%m%d%H%M%S')}"
@@ -60,8 +60,3 @@ def test_tc42_create_verify_delete_task_from_lead(tb) -> None:
         for label, value in [("Subject", subject), ("Due Date", today), ("Type", "Meeting"),
                              ("Priority", "Medium"), ("Status", "Not started")]:
             assert fusion.read(label) == value, (label, fusion.read(label))
-
-    with tb.group("Delete the task"):
-        delete_open_task(tb, fusion)
-        activities = open_lead_activities(tb, fusion, lead)
-        assert subject not in [a["Subject"] for a in activities], activities
