@@ -2269,8 +2269,10 @@ def project_change_order_state(tb, fusion, name: str, show: str | None = None, t
         if show and fusion.read("Show") != show:  # the filter resets while the list reloads
             fusion.select("Show", show)
             fusion.wait_ready()
+            time.sleep(4)  # the list reloads after the page settles; a search before that finds nothing
         fusion.search("Name", name)  # the list only renders its first rows
         fusion.wait_ready()
+        time.sleep(3)
         found = re.search(rf"{re.escape(name)} Owner .+? Stage (\S+) Status "
                           r"(In Progress|Draft|Approved|Rejected|Completed|Canceled|\S+)", _page_text(tb))
         if found:
