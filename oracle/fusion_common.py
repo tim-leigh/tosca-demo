@@ -57,6 +57,7 @@ DEFAULT_USERS.update(
         "CHANNEL_OPERATIONS_MANAGER": "BILL.CROSS",  # alternates: ROBIN.MARLOW, PORTER.ADAMS
         "PROJECT_MANAGER": "AMY.MARLIN",  # alternates: ALAN.JAMES, MARY.WHITAKER
         "LINE_MANAGER": "DONALD.GRAY",  # Amy Marlin's manager; approves her time cards
+        "PRODUCT_MANAGER": "KEVIN.SCHOTT",  # CASEY.BROWN sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are inactive
     }
 )
 
@@ -2197,6 +2198,90 @@ def task_resources(tb, fusion, task: str) -> list[str]:
     fusion.confirm_dialog("Cancel")
     fusion.wait_ready()
     return [n for n in names if n]
+
+
+# Product Information Management (items and change orders)
+
+def create_pim_item(tb, fusion, item: str, description: str, organization: str = "000", uom: str = "Bx") -> None:
+    """Create a stocked, transactable Finished Good item without lot or serial control and save it."""
+    with tb.group(f"Create the item {item}"):
+        fusion.navigate("Product Information Management")
+        fusion.wait_ready()
+        fusion.open_task("Create Item")
+        fusion.wait_ready()
+        fusion.fill("Organization", organization)
+        fusion.wait_ready()
+        assert fusion.read("Organization") == organization and fusion.read("Number of Items") == "1"
+        assert fusion.read("Item Class"), "Item Class did not default"
+        fusion.confirm_dialog("OK")
+        fusion.wait_ready()
+        dialog = fusion.dialog()
+        if dialog and "Yes" in dialog.buttons:  # "Ensure that item classes ... are redeployed. Do you want to continue?"
+            fusion.confirm_dialog("Yes")
+            fusion.wait_ready()
+        fusion.fill("Item", item)
+        fusion.fill("Description", description)
+        fusion.select("User Item Type", "Finished Good")
+        fusion.fill("Primary Unit of Measure", uom)
+        fusion.wait_ready()
+        for label, value in [("Item", item), ("Description", description), ("User Item Type", "Finished Good"),
+                             ("Primary Unit of Measure", uom)]:
+            assert fusion.read(label) == value, (label, fusion.read(label))
+
+    with tb.group("Set the inventory attributes and save"):
+        fusion.open_tab("Specifications")
+        fusion.wait_ready()
+        tb.web.page(title="*").link(text="Inventory", visible=True).click()
+        fusion.wait_ready()
+        for label in ("Inventory Item", "Stocked", "Transaction Enabled"):
+            fusion.select(label, "Yes")
+        fusion.wait_ready()
+        # Lot and serial "Control" / "Generation" share a section label; check their selected values.
+        selected = tb.web.page(title="*").javascript(
+            "return Array.from(document.querySelectorAll('select')).filter(e => e.offsetParent)"
+            ".map(e => e.options[e.selectedIndex] ? e.options[e.selectedIndex].text : '').join('|')").split("|")
+        assert "No lot control" in selected and "No serial number control" in selected, selected
+        fusion.click_action("Save")
+        fusion.wait_ready()
+        deadline = time.monotonic() + 60
+        while f"Edit Item: {item} ({organization})" not in _page_text(tb):
+            assert time.monotonic() < deadline, fusion.errors() or fusion.messages() or _page_text(tb)[:300]
+            time.sleep(2)
+
+
+def add_item_to_change_order(tb, fusion, item: str, change_order: str, organization: str = "000") -> str:
+    """Manage Items: add `item` to the existing change order and open it (Save and Edit); return its page text."""
+    fusion.open_task("Manage Items")
+    fusion.wait_ready()
+    fusion.fill("Item", item)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    results = fusion.table("Item Search Results")
+    row = results.row_where({"Item": item}).values
+    assert row["Organization"] == organization, row
+    results.click_cell(str(results.find(item).row), "Organization")  # select the row (not its item link)
+    time.sleep(1)
+    fusion.click_menu("Actions > Add to Change Order")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "Select Change Order" in dialog.title, dialog
+    assert f"({organization})" in dialog.body_text, dialog.body_text
+    tb.web.page(title="*").element(css='input[id$=":selectChangeOption2::content"]', visible=True).click()  # Add to Existing
+    fusion.wait_ready()
+    fusion.fill("Change Order", change_order)
+    fusion.wait_ready()
+    fusion.confirm_dialog("Next")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "Add to Existing Change Order" in dialog.title, dialog
+    assert f"Number {change_order}" in dialog.body_text and item in dialog.body_text, dialog.body_text
+    fusion.confirm_dialog("Save and Edit")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not fusion.page_title().startswith(f"Change Order : {change_order}"):
+        assert time.monotonic() < deadline, fusion.errors() or fusion.page_title()
+        time.sleep(2)
+    return _page_text(tb)
 
 
 # Redwood fields that the pack does not reach (oj-select-single, barcode inputs)

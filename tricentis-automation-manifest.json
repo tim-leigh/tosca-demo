@@ -713,6 +713,23 @@
       "sha": "d0f2a77c419ec8a97e89e71b9eabf4aadafb2f0c"
     },
     {
+      "id": "oracle/test_tc45_add_to_change_order.py::test_tc45_add_to_change_order",
+      "file": "oracle/test_tc45_add_to_change_order.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-45 Add To Change Order",
+      "description": "A new item is added to an existing open change order.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item",
+        "Save and close the change order"
+      ],
+      "sha": "835377e9910143c1d083ca87c9e9ce792b8a1fd2"
+    },
+    {
       "id": "oracle/test_tc47_create_issue.py::test_tc47_create_issue",
       "file": "oracle/test_tc47_create_issue.py",
       "path": "Oracle Fusion/oracle",

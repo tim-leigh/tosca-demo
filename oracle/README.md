@@ -50,6 +50,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc42_create_verify_delete_task_from_lead.py` | TC-42 Create , Verify and Delete Task from Lead | Sales Representative | Passing (~2.5 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 | `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
+| `test_tc45_add_to_change_order.py` | TC-45 Add To Change Order | Product Manager | Passing (~2 min) |
 | `test_tc47_create_issue.py` | TC-47 Create Issue | Project Manager | Passing (~4 min) |
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
 
@@ -74,7 +75,8 @@ inactive). The Cash Manager is `PHILIP.CAWLEY`, the Contract Manager
 are `KYLE.HUTCHINS` (contracts), `TIFFANY.IRVING` (requisitions over the
 limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). TC-34 signs in as the
 Sales Representative `CINDY.COCHRAN`, TC-36 as the Channel Operations Manager
-`BILL.CROSS`, TC-40 as the Project Manager `AMY.MARLIN`. Override one with
+`BILL.CROSS`, TC-40 as the Project Manager `AMY.MARLIN`. TC-45 signs in as the
+Product Manager `KEVIN.SCHOTT`. Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
@@ -237,3 +239,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   items" filter hides a new issue, so the test removes it before searching,
   and the search can take a minute or two to find it. The qTest delete steps
   are left out (no deletes for now); each TC-47 run leaves its issue.
+- **Items and change orders (TC-45).** CASEY.BROWN opens Product Information
+  Management but sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are
+  inactive ("inactive for an extended period"), so the test uses
+  KEVIN.SCHOTT. Create Item needs an Item Class (Root Item Class by default)
+  and asks to confirm that item classes are redeployed. Each run adds a line
+  for its new item to change order HCPROD100002.
