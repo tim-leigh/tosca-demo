@@ -72,6 +72,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
 | `test_tc68_create_project_us_north_billable_no_burden.py` | TC-68 Create new project with 'US North Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc69_create_project_us_south_billable_no_burden_document_space.py` | TC-69 Create new project with 'US South Billable no Burden - Document Space' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc70_create_deal_registration.py` | TC-70 Create Deal Registration | Channel Operations Manager | Passing (~1.5 min) |
 | `test_tc71_expense_conference.py` | TC-71 Submit expense report against project for Conference expense | Project Manager | Passing (~2.5 min) |
 | `test_tc72_expense_dinner.py` | TC-72 Submit expense report against project for Dinner expense | Project Manager | Passing (~3 min) |
 

@@ -1932,6 +1932,22 @@ def find_business_plans(tb, fusion, name: str) -> list[dict]:
     return [plans.record_at(i) for i in range(1, plans.row_count() + 1)]
 
 
+def create_deal_registration(tb, fusion, account: str) -> str:
+    """Deal Registrations > Create Deal Registration for `account`; Save and Close; return the registration number."""
+    open_sales_app(tb, fusion, "MKL_DEALREGS_CARD_0", "Deal Registrations")
+    fusion.click_action("Create Deal Registration")
+    fusion.wait_ready()
+    found = re.search(r"Registration Number (\d+)", _page_text(tb))
+    assert found, _page_text(tb)[:300]
+    fusion.fill("Existing Account", account)  # autocompletes on Tab
+    fusion.wait_ready()
+    assert fusion.read("Existing Account") == account, fusion.read("Existing Account")
+    fusion.click_action("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.errors() and not fusion.dialog(), fusion.errors() or fusion.dialog()
+    return found.group(1)
+
+
 # Partners (Partner Management > Partners)
 
 def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_name: str) -> None:

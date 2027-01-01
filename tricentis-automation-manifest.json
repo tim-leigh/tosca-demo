@@ -1108,6 +1108,24 @@
       "sha": "fb715cda822b182de37b8fe5f6eaf3a86da4ae8a"
     },
     {
+      "id": "oracle/test_tc70_create_deal_registration.py::test_tc70_create_deal_registration",
+      "file": "oracle/test_tc70_create_deal_registration.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-70 Create Deal Registration",
+      "description": "A deal registration for a new account is listed as Draft.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create account",
+        "Find the account",
+        "Create the deal registration"
+      ],
+      "sha": "0707b5cee741416a38a51e6148a345cea589dc45"
+    },
+    {
       "id": "oracle/test_tc71_expense_conference.py::test_tc71_expense_conference",
       "file": "oracle/test_tc71_expense_conference.py",
       "path": "Oracle Fusion/oracle",
