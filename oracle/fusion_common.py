@@ -2352,6 +2352,48 @@ def assign_item_to_organization(tb, fusion, item: str, organization_code: str) -
     return dialog.body_text
 
 
+def open_pim_item(tb, fusion, item: str, organization: str = "000") -> None:
+    """Manage Items: open `item` in `organization` from the search results."""
+    fusion.open_task("Manage Items")
+    fusion.wait_ready()
+    rows = search_pim_items(tb, fusion, item)
+    assert organization in [r["Organization"] for r in rows], rows
+    tb.web.page(title="*").link(text=item, visible=True, index=1).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while f"Edit Item: {item} ({organization})" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(2)
+
+
+def create_item_structure(tb, fusion, item: str, name: str, organization: str = "000") -> list[dict]:
+    """Tasks > Create Item Structure (Create New) for `item`, save the item; return the Structures tab rows."""
+    fusion.open_task("Create Item Structure")
+    fusion.wait_ready()
+    fusion.fill("Organization", organization)
+    fusion.wait_ready()
+    fusion.fill("Item", item)
+    fusion.wait_ready()
+    assert (fusion.read("Organization"), fusion.read("Item")) == (organization, item)
+    fusion.confirm_dialog("OK")  # Create New is the default
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Create New Item Structure" and item in dialog.body_text, dialog
+    fusion.fill("Name", name)
+    fusion.wait_ready()
+    assert fusion.read("Name") == name, fusion.read("Name")
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    assert not fusion.dialog() and not fusion.errors(), fusion.dialog() or fusion.errors()
+    fusion.open_tab("Structures")
+    fusion.wait_ready()
+    fusion.click_action("Save")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    structures = fusion.table("Item Structures")
+    return [structures.record_at(i) for i in range(1, structures.row_count() + 1)]
+
+
 def add_item_to_change_order(tb, fusion, item: str, change_order: str, organization: str = "000") -> str:
     """Manage Items: add `item` to the existing change order and open it (Save and Edit); return its page text."""
     fusion.open_task("Manage Items")

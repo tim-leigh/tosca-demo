@@ -903,6 +903,22 @@
       "sha": "1d6e0fed9741bed62cf64b4a11c20534bd996d1f"
     },
     {
+      "id": "oracle/test_tc56_create_item_structure.py::test_tc56_create_item_structure",
+      "file": "oracle/test_tc56_create_item_structure.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-56 Create Item Structure",
+      "description": "A new item gets a Production item structure.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item"
+      ],
+      "sha": "d7f6878bb0197355158bb4b24f1682105baa5ee1"
+    },
+    {
       "id": "oracle/test_tc5_auto_create_po_from_requisition.py::test_tc5_auto_create_po_from_requisition",
       "file": "oracle/test_tc5_auto_create_po_from_requisition.py",
       "path": "Oracle Fusion/oracle",

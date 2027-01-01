@@ -61,6 +61,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc53_expense_breakfast.py` | TC-53 Submit expense report against project for Breakfast expense | Project Manager | Passing (~2.5 min) |
 | `test_tc54_expense_car_rent_fuel.py` | TC-54 Submit expense report against project for Car Rent Fuel expense | Project Manager | Passing (~2.5 min) |
 | `test_tc55_expense_car_rent.py` | TC-55 Submit expense report against project for Car Rent expense | Project Manager | Passing (~2.5 min) |
+| `test_tc56_create_item_structure.py` | TC-56 Create Item Structure | Product Manager | Passing (~2.5 min) |
 
 All times are standalone runs on the demo pod.
 
