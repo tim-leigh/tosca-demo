@@ -51,6 +51,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 | `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
 | `test_tc45_add_to_change_order.py` | TC-45 Add To Change Order | Product Manager | Passing (~2 min) |
+| (none) | TC-46 Create Deliverables | Project Manager | Blocked: no Manage Deliverables for the available project managers (see below) |
 | `test_tc47_create_issue.py` | TC-47 Create Issue | Project Manager | Passing (~4 min) |
 | `test_tc48_create_business_plan_with_objective.py` | TC-48 Create Business Plan with objective | Sales Representative | Passing (~1 min) |
 
@@ -245,3 +246,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   KEVIN.SCHOTT. Create Item needs an Item Class (Root Item Class by default)
   and asks to confirm that item classes are redeployed. Each run adds a line
   for its new item to change order HCPROD100002.
+- **Deliverables (TC-46, blocked).** AMY.MARLIN has no Manage Deliverables:
+  not in Project Management's Tasks panel, not in My Work, and no navigator
+  item. Manage Work Items can only link existing items. The other project
+  managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
+  for an extended period").
