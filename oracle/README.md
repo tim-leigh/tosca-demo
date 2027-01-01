@@ -70,6 +70,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc62_assign_employee_to_department_and_location.py` | TC-62 Assign Employee To Department and Location | HR Specialist | Passing (~5 min) |
 | `test_tc63_create_pack.py` | TC-63 Create Pack | Product Manager | Passing (~2 min) |
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
+| (none) | TC-65 Create Accounting | Cash Manager | Blocked: Create Accounting ends in Error, Subledger Accounting Options not defined (see below) |
 | `test_tc66_create_project_change_order.py` | TC-66 Create Project Change Order | Project Manager | Passing (~2 min) |
 | `test_tc67_create_absence.py` | TC-67 Create Absence | Employee | Passing (~1.5 min) |
 | `test_tc68_create_project_us_north_billable_no_burden.py` | TC-68 Create new project with 'US North Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
@@ -320,3 +321,16 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   close the order is listed under Show = Completed; the first change of Show
   away from the default does not refresh the list, so the helper changes it
   twice. Each run leaves one closed change order on Dixon BI Implementation.
+- **Create Accounting (TC-65, blocked).** The qTest parameter attachment is
+  missing. As PHILIP.CAWLEY, Bank Statements and Reconciliation > Tasks >
+  Create Accounting was run in Accounting Mode = Draft (Draft hides Transfer
+  to GL, Post in GL and Journal Batch, so nothing is transferred or posted)
+  with Ledger = US Primary Ledger, End Date = today, Process Events = All,
+  Report Style = Summary, first for Subledger Application = Cash Management
+  (process 10371799), then Payables (10371802). Both ended in Error:
+  "Subledger Accounting Options are not defined for this ledger and
+  application. Please run Update Subledger Accounting Options". Running that
+  program is pod setup, so the test is not written. Once the options exist,
+  the agreed design is Draft by default and Final + Post only with
+  CREATE_ACCOUNTING_MODE=final (which accounts and posts every unaccounted
+  transaction of the subledger and ledger, not only test data).
