@@ -213,3 +213,10 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Creation Date, because the pod runs on US Pacific time. The task opens in
   an Edit Task dialog whose Actions menu (Delete Task) is separate from the
   lead page's.
+- **Closed accounting period (TC-32).** Since the pod's date rolled over to
+  1/1/27, Post to Ledger fails with "The accounting date 01-JAN-27 isn't in an
+  open or a future enterable period": the January 2027 period is not open.
+  Until it is opened (pod setup, not done by the tests), set
+  `AP_ACCOUNTING_DATE=12/31/26` so `create_invoice` puts the invoice in the
+  last open period (header Show More > Accounting tab > Accounting Date).
+  The same will happen at each month end while periods are not opened ahead.

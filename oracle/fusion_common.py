@@ -808,6 +808,19 @@ def create_invoice(
         fusion.wait_ready()
         assert fusion.read("Number") == number
         assert amount(fusion.read("Amount")) == float(invoice_amount)
+        accounting_date = os.environ.get("AP_ACCOUNTING_DATE")  # e.g. 12/31/26 while the new month's period is closed
+        if accounting_date:
+            more = tb.web.page(title="*").link(text="Show More", visible=True)
+            if more.count():  # the header tabs (General, Accounting...) show with Show More
+                more.click()
+                fusion.wait_ready()
+            fusion.open_tab("Accounting")
+            fusion.wait_ready()
+            fusion.set_date("Accounting Date", accounting_date)
+            fusion.wait_ready()
+            assert fusion.read("Accounting Date") == accounting_date, fusion.read("Accounting Date")
+            fusion.open_tab("General")  # Amount and the other header fields are on General
+            fusion.wait_ready()
 
     with tb.group("Enter the line"):
         fusion.expand_section("Lines")
@@ -996,7 +1009,15 @@ def post_invoice_to_ledger(fusion, invoice_number: str) -> None:
             f"messages={fusion.messages()} errors={fusion.errors()}")
         time.sleep(3)
         dialog = fusion.dialog()
-    assert "The accounting has been completed" in dialog.body_text, f"Post to Ledger: {dialog}"
+    if "The accounting has been completed" not in dialog.body_text:
+        details = ""
+        if "View Accounting" in dialog.buttons:  # the error names the cause only in View Accounting
+            fusion.confirm_dialog("View Accounting")
+            fusion.wait_ready()
+            time.sleep(3)
+            shown = fusion.dialog()
+            details = shown.body_text[:1500] if shown else f"page={fusion.page_title()!r} messages={fusion.messages()}"
+        raise AssertionError(f"Post to Ledger failed: {dialog.body_text} | View Accounting: {details}")
     fusion.confirm_dialog("OK")
     fusion.wait_ready()
     fusion.click_action("Save and Close")
