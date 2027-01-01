@@ -1405,13 +1405,23 @@ def open_expenses(tb, fusion) -> None:
 
 
 def create_expense_report(tb, fusion, description: str, amount_usd: str, expense_type: str = "Conference",
-                          location: str = "India") -> str:
-    """Create an expense item, add it to a new report (Purpose = description), save; return the report number."""
+                          location: str = "India", date: str | None = None, project: str | None = None,
+                          task: str | None = None, fields: dict | None = None,
+                          attendee_amount: str | None = None) -> str:
+    """Create an expense item, add it to a new report (Purpose = description), save; return the report number.
+
+    `project` / `task` charge the item to a project (the fields exist only for
+    users set up for project expenses); `fields` fills type-specific text
+    fields (Merchant Name, Ticket Number...); `attendee_amount` is the employee
+    attendee's amount (meal expenses).
+    """
     page = tb.web.page(title="*")
     with tb.group(f"Create the {expense_type} expense item {description}"):
         open_expenses(tb, fusion)
         fusion.click_action("Create Item")
         fusion.wait_ready()
+        if date:
+            fusion.set_date("Date", date)
         fusion.select("Type", expense_type)
         fusion.wait_ready()
         fusion.select_lov("Expense Location", location)
@@ -1419,9 +1429,26 @@ def create_expense_report(tb, fusion, description: str, amount_usd: str, expense
         fusion.wait_ready()
         fusion.fill("Description", description)
         fusion.wait_ready()
+        for label, value in (fields or {}).items():
+            fusion.fill(label, value)
+        if project:
+            if fusion.read("Project Number") != project:
+                fusion.fill("Project Number", project)  # autocompletes on Tab
+                fusion.wait_ready()
+            if fusion.read("Task Number") != task:
+                fusion.fill("Task Number", task)
+                fusion.wait_ready()
+            assert (fusion.read("Project Number"), fusion.read("Task Number")) == (project, task), (
+                fusion.read("Project Number"), fusion.read("Task Number"))
+        if attendee_amount:
+            fusion.table("Employees").edit_cell("1", "Amount", attendee_amount)
+            fusion.wait_ready()
         assert fusion.read("Type") == expense_type and fusion.read("Expense Location") == location
         assert amount(fusion.read("Amount")) == float(amount_usd), fusion.read("Amount")
         assert "USD" in fusion.read("Currency"), fusion.read("Currency")
+        for label, value in (fields or {}).items():
+            assert fusion.read(label) == value, (label, fusion.read(label))
+        assert not fusion.errors(), fusion.errors()
 
     with tb.group("Add the item to a new expense report and save it"):
         page.button(text="Add to Report", visible=True, index=1).click()

@@ -815,6 +815,78 @@
       "sha": "a5226bd20a2f6c7896022df223201b13fbc1d68b"
     },
     {
+      "id": "oracle/test_tc52_expense_air.py::test_tc52_expense_air",
+      "file": "oracle/test_tc52_expense_air.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-52 Submit expense report against project for Air expense",
+      "description": "A Air expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "2c83d5778e58d27cba6229af06264642b65a39e8"
+    },
+    {
+      "id": "oracle/test_tc53_expense_breakfast.py::test_tc53_expense_breakfast",
+      "file": "oracle/test_tc53_expense_breakfast.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-53 Submit expense report against project for Breakfast expense",
+      "description": "A Breakfast expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "355776b19f61a3d4038c971b71133706db000765"
+    },
+    {
+      "id": "oracle/test_tc54_expense_car_rent_fuel.py::test_tc54_expense_car_rent_fuel",
+      "file": "oracle/test_tc54_expense_car_rent_fuel.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-54 Submit expense report against project for Car Rent Fuel expense",
+      "description": "A Car Rental - Fuel expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "038c8f17c9a8b2cd5e8144db83e1233e97840e6d"
+    },
+    {
+      "id": "oracle/test_tc55_expense_car_rent.py::test_tc55_expense_car_rent",
+      "file": "oracle/test_tc55_expense_car_rent.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-55 Submit expense report against project for Car Rent expense",
+      "description": "A Car Rental expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "1d6e0fed9741bed62cf64b4a11c20534bd996d1f"
+    },
+    {
       "id": "oracle/test_tc5_auto_create_po_from_requisition.py::test_tc5_auto_create_po_from_requisition",
       "file": "oracle/test_tc5_auto_create_po_from_requisition.py",
       "path": "Oracle Fusion/oracle",
