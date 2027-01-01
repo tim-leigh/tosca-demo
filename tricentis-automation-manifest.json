@@ -1232,6 +1232,24 @@
       "sha": "857783c8066e10c656b99c7035b7b7717724ae92"
     },
     {
+      "id": "oracle/test_tc75_create_bank_account_statement.py::test_tc75_create_bank_account_statement",
+      "file": "oracle/test_tc75_create_bank_account_statement.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-75 Create Bank Account Statement",
+      "description": "A manual bank statement with one line and balances is created and found again.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create bank statement",
+        "Find bank statement",
+        "Open bank statement"
+      ],
+      "sha": "13fb2afe3719c0d531ccbaa4203984702ffb6233"
+    },
+    {
       "id": "oracle/test_tc77_create_lead.py::test_tc77_create_lead",
       "file": "oracle/test_tc77_create_lead.py",
       "path": "Oracle Fusion/oracle",
@@ -1304,6 +1322,23 @@
         "Wait until the order is Canceled"
       ],
       "sha": "83d6d24c0f58c8adc309ea56c587f5c36c8f301e"
+    },
+    {
+      "id": "oracle/test_tc80_create_bank_account_transfer.py::test_tc80_create_bank_account_transfer",
+      "file": "oracle/test_tc80_create_bank_account_transfer.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-80 Create Bank Account Transfer",
+      "description": "A transfer between two internal bank accounts is submitted and found with its amount.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create bank account transfer",
+        "Find bank account transfer"
+      ],
+      "sha": "098354f7a80fef7636b97f7d039119443aa1d8da"
     },
     {
       "id": "oracle/test_tc8_cancel_requisition_before_approval.py::test_tc8_cancel_requisition_before_approval",

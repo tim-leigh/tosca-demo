@@ -80,9 +80,11 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc72_expense_dinner.py` | TC-72 Submit expense report against project for Dinner expense | Project Manager | Passing (~3 min) |
 | `test_tc73_expense_entertainment_non_employee.py` | TC-73 Submit expense report against project for Entertainment Non Employee Required expense | Project Manager | Passing (~2.5 min) |
 | `test_tc74_expense_entertainment.py` | TC-74 Submit expense report against project for Entertainment expense | Project Manager | Passing (~2.5 min) |
+| `test_tc75_create_bank_account_statement.py` | TC-75 Create Bank Account Statement | Cash Manager | Passing (~1.5 min) |
 | `test_tc77_create_lead.py` | TC-77 Create Lead | Sales Representative | Passing (~1.5 min) |
 | `test_tc78_create_project_us_south_billable_no_burden.py` | TC-78 Create new project with 'US South Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc80_create_bank_account_transfer.py` | TC-80 Create Bank Account Transfer | Cash Manager | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -296,6 +298,17 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   one nonemployee attendee record (TBoxGuest Attendee<digits>). The date is set to today (UTC). The qTest clean-up
   steps (withdraw and delete the report, delete the item) are left out: no
   deletes for now, so each run leaves one submitted report.
+- **Bank statements and transfers (TC-75, TC-80).** The qTest test data
+  attachments are missing, so the tests pick their own values. TC-75 creates
+  a manual statement TBXSTMT-<stamp> on BofA-2869 for today, with one line
+  (transaction code 195 Incoming Money Transfer, Credit, 10 USD) and a
+  closing booked (CLBD) balance of 10. Nothing is reconciled. TC-80 submits a
+  1 USD transfer from BofA-2869 to Bofa-2870 (US1 Business Unit, payment
+  method Electronic, payment profile BOFA ISO20022 CGI). It stops where qTest
+  stops: the transfer shows Pending Approval, then moves by itself to
+  Settlement in Process with "Pending action to address payment validation
+  errors". The test takes no action on it, so no payment file is made. No
+  deletes, so each run leaves one statement or one transfer.
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search

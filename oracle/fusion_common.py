@@ -3163,3 +3163,155 @@ def wait_for_worklist_task(tb, fusion, search: str, timeout_s: int = 600) -> str
         time.sleep(20)
         fusion.click_action("Refresh")
         fusion.wait_ready()
+
+
+# --- Cash Management: bank statements and transfers -------------------------------------------
+
+
+def create_bank_statement(
+    tb,
+    fusion,
+    bank_account: str,
+    statement_id: str,
+    date: str,
+    amount: str,
+    transaction_code: str = "195",
+    flow_indicator: str = "Credit",
+    sequence_number: str = "1",
+) -> list[dict]:
+    """Bank Statements and Reconciliation > Create Bank Statement with one line and a closing balance.
+
+    Saves with Save and Close and returns the statement lines as shown before the save.
+    """
+    fusion.navigate("Cash Management > Bank Statements and Reconciliation")
+    fusion.wait_ready()
+    fusion.open_task("Create Bank Statement")
+    fusion.wait_ready()
+    fusion.fill("Bank Account", bank_account)
+    fusion.wait_ready()
+    fusion.fill("Statement ID", statement_id)
+    fusion.fill("Sequence Number", sequence_number)
+    fusion.set_date("Period Start Date", date)
+    fusion.set_date("Period End Date", date)
+    fusion.wait_ready()
+    assert not fusion.errors(), f"Header errors: {fusion.errors()}"
+
+    fusion.open_tab("Statement Lines")
+    fusion.wait_ready()
+    fusion.click_action("Create")
+    fusion.wait_ready()
+    fusion.set_date("Booking Date", date)
+    fusion.set_date("Value Date", date)
+    fusion.fill("Transaction Code", transaction_code)
+    fusion.wait_ready()
+    fusion.select("Flow Indicator", flow_indicator)
+    fusion.fill("Amount", amount)
+    fusion.wait_ready()
+    assert not fusion.errors(), f"Statement line errors: {fusion.errors()}"
+    fusion.click_action("OK")
+    fusion.wait_ready()
+    lines = fusion.table("Statement Lines")
+    rows = [lines.record_at(i) for i in range(1, lines.row_count() + 1)]
+
+    fusion.open_tab("Balances")
+    fusion.wait_ready()
+    balances = fusion.table("Balances")
+    closing = [i for i in range(1, balances.row_count() + 1) if balances.record_at(i)["Balance Code"] == "CLBD"]
+    assert closing, "No closing booked (CLBD) balance line"
+    balances.edit_cell(str(closing[0]), "Amount", amount)
+    fusion.wait_ready()
+    # The pack treats the save confirmation as a refusal; click the button and read the dialog instead.
+    submit(tb, fusion, "Your changes were saved", label="Save and Close", tag=None)
+    return rows
+
+
+def find_bank_statement(tb, fusion, statement_id: str) -> dict:
+    """Tasks > Manage Bank Statements: search `statement_id`, expand the bank account row, return its row."""
+    fusion.open_task("Manage Bank Statements")
+    fusion.wait_ready()
+    if tb.web.page(title="*").element(css='[title="Expand Search"]', visible=True).count():
+        fusion.click_action("Expand Search")
+        fusion.wait_ready()
+    fusion.fill("Statement ID", statement_id)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    fusion.click_action("Expand")
+    fusion.wait_ready()
+    table = fusion.table("Manage Bank Statements")
+    rows = [table.record_at(i) for i in range(1, table.row_count() + 1)]
+    match = [r for r in rows if r["Bank Account and Statement ID"] == statement_id]
+    assert match, f"Statement {statement_id} not listed: {rows}"
+    return {"parent": rows[0]["Bank Account and Statement ID"], **match[0]}
+
+
+def open_bank_statement(tb, fusion, statement_id: str) -> str:
+    """Open the statement link in Manage Bank Statements; return the Statement ID shown; click Done."""
+    fusion.table("Manage Bank Statements").click_cell(statement_id, "Bank Account and Statement ID")
+    fusion.wait_ready()
+    shown = fusion.read("Statement ID")
+    fusion.click_action("Done")
+    fusion.wait_ready()
+    return shown
+
+
+def create_bank_account_transfer(
+    tb,
+    fusion,
+    from_account: str,
+    to_account: str,
+    amount: str,
+    business_unit: str,
+    payment_method: str,
+    payment_profile: str,
+) -> str:
+    """Cash Balances > Create Bank Account Transfer; Submit, answer Yes; return the transfer number."""
+    fusion.navigate("Cash Management > Cash Balances")
+    fusion.wait_ready()
+    fusion.open_task("Create Bank Account Transfer")
+    fusion.wait_ready()
+    fusion.fill("From Account", from_account)
+    fusion.wait_ready()
+    fusion.fill("To Account", to_account)
+    fusion.wait_ready()
+    fusion.fill("Transfer Amount", amount)
+    fusion.wait_ready()
+    fusion.fill("Payment Method", payment_method)
+    fusion.wait_ready()
+    fusion.fill("Payment Profile", payment_profile)
+    fusion.wait_ready()
+    # Business Unit shows disabled at first but is required; it is editable by now.
+    fusion.fill("Business Unit", business_unit)
+    fusion.wait_ready()
+    assert not fusion.errors(), f"Transfer errors: {fusion.errors()}"
+    page = tb.web.page(title="*")
+    page.button(text="Submit", visible=True).click()
+    deadline = time.monotonic() + 60
+    dialog = None
+    while time.monotonic() < deadline and not dialog:
+        time.sleep(2)
+        dialog = fusion.dialog()
+        assert not fusion.errors(), f"Submit refused: {fusion.errors()}"
+    assert dialog and "A bank account transfer will be submitted" in dialog.body_text, dialog
+    match = re.search(r"Transfer Number\s*(\d+)", dialog.body_text)
+    assert match, dialog.body_text
+    page.button(text="Yes", visible=True).click()
+    fusion.wait_ready()
+    return match.group(1)
+
+
+def find_bank_account_transfer(tb, fusion, number: str) -> dict:
+    """Tasks > Manage Bank Account Transfers: filter Transfer Number = `number`; return its row."""
+    fusion.open_task("Manage Bank Account Transfers")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    field = page.element(css='input[id$="colTransferNumber::content"]', visible=True)
+    if not field.count():
+        fusion.click_action("Query By Example")
+        fusion.wait_ready()
+    field.input(number, then="ENTER")
+    fusion.wait_ready()
+    table = fusion.table("Manage Bank Account Transfers")
+    rows = [table.record_at(i) for i in range(1, table.row_count() + 1)]
+    match = [r for r in rows if r["Transfer Number"] == number]
+    assert match, f"Transfer {number} not listed: {rows}"
+    return match[0]
