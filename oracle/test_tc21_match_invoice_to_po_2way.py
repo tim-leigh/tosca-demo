@@ -19,13 +19,13 @@ import os
 import random
 
 from fusion_common import (
+    wait_for_invoice,
     amount,
     create_order,
     finish_invoice,
     match_invoice_to_po,
     open_order,
     refresh_until,
-    search_invoice,
     search_order,
     set_schedule,
     sign_in,
@@ -82,7 +82,5 @@ def test_tc21_match_invoice_to_po_2way(tb) -> None:
     total = finish_invoice(tb, fusion, float(price))
 
     with tb.group("Check the invoice validated with no holds"):
-        row = search_invoice(fusion, number)
-        assert row["Validation Status"] == "Validated", row
-        assert row["Holds"] == "0", row
+        row = wait_for_invoice(fusion, number, {"Validation Status": "Validated", "Holds": "0"})
         assert amount(row["Invoice Amount"]) == total, row

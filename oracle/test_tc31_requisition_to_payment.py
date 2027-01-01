@@ -22,6 +22,7 @@ import re
 import time
 
 from fusion_common import (
+    wait_for_invoice,
     _page_text,
     amount,
     approve_in_worklist,
@@ -115,8 +116,7 @@ def test_tc31_requisition_to_payment(tb) -> None:
     total = finish_invoice(tb, fusion, approval_amount)
 
     with tb.group("Check the invoice validated with no holds"):
-        row = search_invoice(fusion, number)
-        assert row["Validation Status"] == "Validated" and row["Holds"] == "0", row
+        wait_for_invoice(fusion, number, {"Validation Status": "Validated", "Holds": "0"})
 
     payment = create_quick_payment(
         tb, fusion, BUSINESS_UNIT, SUPPLIER, BANK_ACCOUNT, PAYMENT_METHOD, PAYMENT_PROFILE, number

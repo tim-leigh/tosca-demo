@@ -87,15 +87,32 @@ def password_for(role: str) -> Secret:
     raise KeyError(f"Set ORACLE_FUSION_{key}_PASSWORD or ORACLE_FUSION_PASSWORD")
 
 
+# The user signed in to each tb session, so switch_user can skip a switch to the same user.
+_SIGNED_IN: dict[int, str] = {}
+
+
+def _wait_for_url(page, done, what: str, timeout_s: int = 90) -> None:
+    deadline = time.monotonic() + timeout_s
+    while not done(page.url()):
+        assert time.monotonic() < deadline, f"{what}: still at {page.url()}"
+        time.sleep(1)
+
+
 def sign_in(tb, role: str) -> OracleFusion:
     """Open Fusion and sign in as the test user for `role` (e.g. "Buyer")."""
+    user = user_for(role)
     with tb.group(f"Sign in as {role}"):
         tb.open(app_url(), timeout=90000)
+        page = tb.web.page(title="*")
+        # Let the redirect to the sign-in page finish before typing into it.
+        _wait_for_url(page, lambda url: "/signin" in url, "No sign-in page")
         fusion = OracleFusion(tb)
-        fusion.login(user_for(role), password_for(role))
+        fusion.login(user, password_for(role))  # one attempt: a rejected sign-in is never retried
+        # Wait for the browser to leave the sign-in page before probing the new page.
+        _wait_for_url(page, lambda url: "/signin" not in url, f"{user} was not signed in")
         fusion.wait_ready()
+        _SIGNED_IN[id(tb)] = user
         return fusion
-
 
 
 def sign_out(tb, fusion) -> None:
@@ -106,17 +123,20 @@ def sign_out(tb, fusion) -> None:
         page = tb.web.page(title="*")
         page.link(id="*_UIScmil3u", tag="A", visible=True).click()  # Settings and Actions
         page.link(text="Sign Out", tag="A", visible=True).click()
-        deadline = time.monotonic() + 60
-        while "/ui/v1/signin" not in page.url():
-            assert time.monotonic() < deadline, f"Not signed out: {page.url()}"
-            time.sleep(1)
+        _wait_for_url(page, lambda url: "/ui/v1/signin" in url, "Not signed out", timeout_s=60)
+        _SIGNED_IN.pop(id(tb), None)
+        time.sleep(2)  # the sign-in page finishes loading after the redirect
 
 
 def switch_user(tb, fusion, role: str) -> OracleFusion:
-    """Sign out and sign in again as the test user for `role`."""
+    """Sign in as the test user for `role`; if that user is already signed in, just go home."""
+    if _SIGNED_IN.get(id(tb)) == user_for(role):
+        with tb.group(f"Continue as {role} ({user_for(role)} is signed in)"):
+            fusion.go_home()
+            fusion.wait_ready()
+            return fusion
     sign_out(tb, fusion)
     return sign_in(tb, role)
-
 
 
 def approve_in_worklist(tb, fusion, search: str, timeout_s: int | None = None, action: str = "Approve") -> str:
@@ -835,7 +855,10 @@ def finish_invoice(tb, fusion, line_amount: float) -> float:
         assert amount(fusion.read("Amount")) == total, (fusion.read("Amount"), total)
         fusion.click_menu("Invoice Actions > Validate")
         fusion.wait_ready()
-        assert _status_link(tb, "Validated").count() == 1, f"The invoice is not Validated: {fusion.messages()}"
+        deadline = time.monotonic() + int(os.environ.get("ORACLE_FUSION_VALIDATION_TIMEOUT_S", "180"))
+        while _status_link(tb, "Validated").count() != 1:  # validation can take a while on a busy pod
+            assert time.monotonic() < deadline, f"The invoice is not Validated: {invoice_state(tb, fusion)}"
+            time.sleep(3)
         assert amount(fusion.read("Totals > Total")) == total, fusion.read("Totals > Total")
         fusion.click_action("Save and Close")
         fusion.wait_ready()
@@ -843,15 +866,53 @@ def finish_invoice(tb, fusion, line_amount: float) -> float:
     return total
 
 
-def search_invoice(fusion, number: str) -> dict:
-    """Search Manage Invoices for an invoice number; return the result row."""
+def invoice_state(tb, fusion) -> str:
+    """What the open invoice page shows (title, status links, holds, messages), for failure messages."""
+    text = _page_text(tb)
+    statuses = [s for s in ("Validated", "Not validated", "Needs revalidation", "Canceled", "Holds")
+                if s.lower() in text.lower()]
+    holds = re.findall(r"Holds? \d+|\d+ Holds?", text)
+    return (f"page={fusion.page_title()!r} statuses={statuses} holds={holds} "
+            f"messages={fusion.messages()} errors={fusion.errors()}")
+
+
+def search_invoice(fusion, number: str, timeout_s: int = 90) -> dict:
+    """Search Manage Invoices for an invoice number; return the result row (waits for it to appear)."""
     fusion.navigate("Payables > Invoices")
     fusion.open_task("Manage Invoices")
     fusion.wait_ready()
-    fusion.fill("Invoice Number", number)
-    fusion.click_action("Search")
-    fusion.wait_ready()
-    return fusion.table().row_where({"Invoice Number": number}).values
+    deadline = time.monotonic() + timeout_s
+    while True:
+        fusion.fill("Invoice Number", number)
+        fusion.click_action("Search")
+        fusion.wait_ready()
+        results = fusion.table()
+        rows = [results.record_at(i) for i in range(1, results.row_count() + 1)]
+        found = [r for r in rows if r.get("Invoice Number") == number]
+        if found:
+            return found[0]
+        assert time.monotonic() < deadline, (
+            f"Invoice {number} not in Manage Invoices after {timeout_s} s: page={fusion.page_title()!r} "
+            f"rows={rows[:3]} messages={fusion.messages()} errors={fusion.errors()}")
+        time.sleep(10)
+
+
+def wait_for_invoice(fusion, number: str, expected: dict, timeout_s: int | None = None) -> dict:
+    """Search the invoice until its row shows every `expected` column value; return the row.
+
+    Validation, holds and accounting are updated by background processes that
+    can lag on a busy pod, so a single search may still show the old values.
+    """
+    timeout_s = timeout_s or int(os.environ.get("ORACLE_FUSION_VALIDATION_TIMEOUT_S", "300"))
+    deadline = time.monotonic() + timeout_s
+    while True:
+        row = search_invoice(fusion, number)
+        wrong = {k: row.get(k) for k, v in expected.items() if row.get(k) != v}
+        if not wrong:
+            return row
+        assert time.monotonic() < deadline, (
+            f"Invoice {number} after {timeout_s} s: expected {expected}, but {wrong}; row={row}")
+        time.sleep(20)
 
 
 # Payables payments (Payables > Payments)
@@ -927,8 +988,15 @@ def post_invoice_to_ledger(fusion, invoice_number: str) -> None:
     fusion.click_menu("Actions > Edit")
     fusion.wait_ready()
     fusion.click_menu("Invoice Actions > Post to Ledger")
+    deadline = time.monotonic() + int(os.environ.get("ORACLE_FUSION_VALIDATION_TIMEOUT_S", "180"))
     dialog = fusion.dialog()
-    assert dialog and "The accounting has been completed" in dialog.body_text, dialog
+    while not dialog:  # accounting runs before the confirmation opens
+        assert time.monotonic() < deadline, (
+            f"No Post to Ledger confirmation: page={fusion.page_title()!r} "
+            f"messages={fusion.messages()} errors={fusion.errors()}")
+        time.sleep(3)
+        dialog = fusion.dialog()
+    assert "The accounting has been completed" in dialog.body_text, f"Post to Ledger: {dialog}"
     fusion.confirm_dialog("OK")
     fusion.wait_ready()
     fusion.click_action("Save and Close")
@@ -1064,9 +1132,19 @@ def receive_po(tb, fusion, po_number: str, quantity: str | None = None) -> str:
             assert amount(fusion.read("Quantity")) == float(quantity)
             fusion.confirm_dialog("Done")
             fusion.wait_ready()
+            deadline = time.monotonic() + 30
+            while fusion.dialog():  # the line drawer closes once the quantity is accepted
+                if time.monotonic() > deadline:
+                    dialog = fusion.dialog()
+                    raise AssertionError(
+                        f"The Receive line drawer did not close after Done: {dialog and dialog.title!r} "
+                        f"buttons={dialog and dialog.buttons} errors={fusion.errors()} messages={fusion.messages()} "
+                        f"quantity={fusion.read('Quantity')!r}")
+                time.sleep(2)
 
     with tb.group("Create and submit the receipt"):
-        assert po_number in _page_text(tb), "The order is not on Receive Lines"
+        assert po_number in _page_text(tb), f"The order is not on Receive Lines: {_page_text(tb)[:300]}"
+        assert not fusion.dialog(), f"A dialog is still open: {fusion.dialog()}"
         _select_first_row(tb)
         fusion.click_action("Create Receipt")
         fusion.wait_ready()

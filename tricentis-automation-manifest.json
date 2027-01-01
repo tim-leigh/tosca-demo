@@ -240,7 +240,7 @@
         "Finish invoice",
         "Check the invoice validated with no holds"
       ],
-      "sha": "aeebf1aea413b8e6eb33156c9f2cd7f7fb8d10d5"
+      "sha": "25437ac53153e992f349c48e50a2d2bce5ba0818"
     },
     {
       "id": "oracle/test_tc22_match_invoice_to_po_receipt_3way.py::test_tc22_match_invoice_to_po_and_receipt_3way",
@@ -265,7 +265,7 @@
         "Finish invoice",
         "Check the invoice validated with no holds"
       ],
-      "sha": "c433ee8c4267b542c518d767d2e0382280f3a803"
+      "sha": "5851746ec21dd39d4c4cbc15189e936a86d6c67a"
     },
     {
       "id": "oracle/test_tc23_receive_partial_quantity.py::test_tc23_receive_partial_quantity",
@@ -476,7 +476,7 @@
         "Check the invoice is paid by the payment",
         "Check the order is Closed"
       ],
-      "sha": "ec31205d318af47d8c2c78a2a605cb5cd73ad8a3"
+      "sha": "33afb954e3c1c8c6fd411d7642d3de9361e2e566"
     },
     {
       "id": "oracle/test_tc32_supplier_invoice_to_payment.py::test_tc32_supplier_invoice_to_payment",
@@ -497,7 +497,7 @@
         "Check the invoice",
         "Check the payment"
       ],
-      "sha": "215816d414bd44449ebb059bd4da3547e927e1e5"
+      "sha": "68c0efa52b36854e8df97658e2d44f301a54969c"
     },
     {
       "id": "oracle/test_tc33_approve_expense.py::test_tc33_approve_expense",

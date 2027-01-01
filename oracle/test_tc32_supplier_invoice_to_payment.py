@@ -18,6 +18,7 @@ import os
 import random
 
 from fusion_common import (
+    wait_for_invoice,
     amount,
     create_invoice,
     create_quick_payment,
@@ -58,9 +59,8 @@ def test_tc32_supplier_invoice_to_payment(tb) -> None:
         post_invoice_to_ledger(fusion, number)
 
     with tb.group("Check the invoice"):
-        row = search_invoice(fusion, number)
-        assert row["Validation Status"] == "Validated", row
-        assert row["Approval Status"] == "Not required", row
+        row = wait_for_invoice(fusion, number, {"Validation Status": "Validated", "Approval Status": "Not required",
+                                                "Accounting Status": "Accounted"})
         assert amount(row["Invoice Amount"]) == total and amount(row["Unpaid Amount"]) == 0, row
         assert row["Accounting Status"] == "Accounted", row
 
