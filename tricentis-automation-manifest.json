@@ -1196,6 +1196,24 @@
       "sha": "76e31c342756ba07925b65eeef6c06548a0025a3"
     },
     {
+      "id": "oracle/test_tc73_expense_entertainment_non_employee.py::test_tc73_expense_entertainment_non_employee",
+      "file": "oracle/test_tc73_expense_entertainment_non_employee.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-73 Submit expense report against project for Entertainment Non Employee Required expense",
+      "description": "A Entertainment Non Employee Required expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "f46e603d62d6eb5ec4ed08a2fd62e6e9db836c5f"
+    },
+    {
       "id": "oracle/test_tc74_expense_entertainment.py::test_tc74_expense_entertainment",
       "file": "oracle/test_tc74_expense_entertainment.py",
       "path": "Oracle Fusion/oracle",
@@ -1211,7 +1229,7 @@
         "Submit expense report",
         "Check the approver"
       ],
-      "sha": "2fd97b43e75ea4697bd4bcac95f87c3c87f83221"
+      "sha": "857783c8066e10c656b99c7035b7b7717724ae92"
     },
     {
       "id": "oracle/test_tc77_create_lead.py::test_tc77_create_lead",

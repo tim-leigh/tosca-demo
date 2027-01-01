@@ -1410,7 +1410,8 @@ def create_expense_report(tb, fusion, description: str, amount_usd: str, expense
                           location: str = "India", date: str | None = None, project: str | None = None,
                           task: str | None = None, fields: dict | None = None,
                           attendee_amount: str | None = None,
-                          itemization: list[tuple[str, str]] | None = None) -> str:
+                          itemization: list[tuple[str, str]] | None = None,
+                          nonemployee: tuple[str, str] | None = None) -> str:
     """Create an expense item, add it to a new report (Purpose = description), save; return the report number.
 
     `project` / `task` charge the item to a project (the fields exist only for
@@ -1459,6 +1460,28 @@ def create_expense_report(tb, fusion, description: str, amount_usd: str, expense
         if itemization:
             balance = re.search(r"Remaining Balance ([\d.,-]+)", _page_text(tb))
             assert balance and amount(balance.group(1)) == 0, f"Itemization does not add up: {balance and balance.group(0)}"
+        if nonemployee:  # (first, last): creates a nonemployee attendee record
+            found = page.javascript(
+                "const e = Array.from(document.querySelectorAll('[title=\"Add nonemployee attendees\"]'))"
+                ".find(x => x.offsetParent); if (!e) return ''; (e.querySelector('a') || e).setAttribute('data-tbx', 'add-ne');"
+                "return 'ok';")
+            assert found, "No Add nonemployee attendees button"
+            page.element(css='[data-tbx="add-ne"]').click()
+            fusion.wait_ready()
+            deadline = time.monotonic() + 30
+            while not (dialog := fusion.dialog()):  # the dialog opens after a server round trip
+                assert time.monotonic() < deadline, "The Create Nonemployee dialog did not open"
+                time.sleep(1)
+            assert dialog.title == "Create Nonemployee", dialog
+            fusion.fill("First Name", nonemployee[0])
+            fusion.fill("Last Name", nonemployee[1])
+            fusion.wait_ready()
+            fusion.confirm_dialog("OK")
+            fusion.wait_ready()
+            attendees = fusion.table("Nonemployees")
+            names = [attendees.record_at(i)["Name"] for i in range(1, attendees.row_count() + 1)]
+            assert f"{nonemployee[0]} {nonemployee[1]}" in names, names
+        # After the nonemployee: an open amount editor would swallow the Add nonemployee click.
         if attendee_amount:
             fusion.table("Employees").edit_cell("1", "Amount", attendee_amount)
             fusion.wait_ready()

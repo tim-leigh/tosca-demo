@@ -1,6 +1,6 @@
 """qTest TC-74 Submit expense report against project for Entertainment expense (Travel and Expense, Expenses).
 
-As the Project Manager (AMY.MARLIN), create a 10 USD Entertainment expense item in
+As the Project Manager (AMY.MARLIN), create a 15 USD Entertainment expense item in
 India charged to project CD2001, task 1.0, add it to a new report, submit
 it, and check that the report is Pending Approval and which approver it is
 routed to.

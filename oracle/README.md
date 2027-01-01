@@ -78,6 +78,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc70_create_deal_registration.py` | TC-70 Create Deal Registration | Channel Operations Manager | Passing (~1.5 min) |
 | `test_tc71_expense_conference.py` | TC-71 Submit expense report against project for Conference expense | Project Manager | Passing (~2.5 min) |
 | `test_tc72_expense_dinner.py` | TC-72 Submit expense report against project for Dinner expense | Project Manager | Passing (~3 min) |
+| `test_tc73_expense_entertainment_non_employee.py` | TC-73 Submit expense report against project for Entertainment Non Employee Required expense | Project Manager | Passing (~2.5 min) |
 | `test_tc74_expense_entertainment.py` | TC-74 Submit expense report against project for Entertainment expense | Project Manager | Passing (~2.5 min) |
 | `test_tc77_create_lead.py` | TC-77 Create Lead | Sales Representative | Passing (~1.5 min) |
 | `test_tc78_create_project_us_south_billable_no_burden.py` | TC-78 Create new project with 'US South Billable no burden' template. | Project Manager | Passing (~1.5 min) |
@@ -289,7 +290,10 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   expense items have Project Number and Task Number (CD2001 / 1.0 by
   default); CASEY.BROWN's have none. Her project expense reports are routed
   to Karim Williams. The Dinner report (TC-72, itemized as a Dinner Employee
-  Attendee line) goes to her line manager Donald Gray instead. The date is set to today (UTC). The qTest clean-up
+  Attendee line) goes to her line manager Donald Gray instead. The Entertainment
+  Non Employee Required type (TC-73) has no project fields, so that report is
+  not charged to CD2001 and also goes to Donald Gray; each TC-73 run creates
+  one nonemployee attendee record (TBoxGuest Attendee<digits>). The date is set to today (UTC). The qTest clean-up
   steps (withdraw and delete the report, delete the item) are left out: no
   deletes for now, so each run leaves one submitted report.
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
