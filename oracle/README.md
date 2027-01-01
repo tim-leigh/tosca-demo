@@ -62,6 +62,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc54_expense_car_rent_fuel.py` | TC-54 Submit expense report against project for Car Rent Fuel expense | Project Manager | Passing (~2.5 min) |
 | `test_tc55_expense_car_rent.py` | TC-55 Submit expense report against project for Car Rent expense | Project Manager | Passing (~2.5 min) |
 | `test_tc56_create_item_structure.py` | TC-56 Create Item Structure | Product Manager | Passing (~2.5 min) |
+| `test_tc57_create_business_plan_without_objective.py` | TC-57 Create Business Plan without objective | Sales Representative | Passing (~1 min) |
 | `test_tc58_create_project_us_billable_multilevel_prbs_pem.py` | TC-58 Create new project with 'US Billable with Multilevel PRBS for PEM Integration' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc59_create_project_us_east_billable_no_burden.py` | TC-59 Create new project with 'US East Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 

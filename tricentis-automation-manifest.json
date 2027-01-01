@@ -919,6 +919,22 @@
       "sha": "d7f6878bb0197355158bb4b24f1682105baa5ee1"
     },
     {
+      "id": "oracle/test_tc57_create_business_plan_without_objective.py::test_tc57_create_business_plan_without_objective",
+      "file": "oracle/test_tc57_create_business_plan_without_objective.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-57 Create Business Plan without objective",
+      "description": "A Draft business plan saved without objectives is listed.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the plan"
+      ],
+      "sha": "8a61947e7ddae20b94cebef59b0f77f751a9dbb1"
+    },
+    {
       "id": "oracle/test_tc58_create_project_us_billable_multilevel_prbs_pem.py::test_tc58_create_project_us_billable_multilevel_prbs_pem",
       "file": "oracle/test_tc58_create_project_us_billable_multilevel_prbs_pem.py",
       "path": "Oracle Fusion/oracle",

@@ -1798,8 +1798,9 @@ def open_business_plans(tb, fusion) -> None:
         time.sleep(2)
 
 
-def create_business_plan(tb, fusion, name: str, account: str, plan_type: str = "Regional") -> None:
-    """Create a Draft business plan; it stays open in the Edit Business Plan dialog."""
+def create_business_plan(tb, fusion, name: str, account: str, plan_type: str = "Regional",
+                         save: str = "Save and Continue") -> None:
+    """Create a Draft business plan; with Save and Continue it stays open in the Edit Business Plan dialog."""
     open_business_plans(tb, fusion)
     fusion.click_action("Create Business Plan")
     fusion.wait_ready()
@@ -1812,10 +1813,13 @@ def create_business_plan(tb, fusion, name: str, account: str, plan_type: str = "
     fusion.wait_ready()
     for label, value in [("Name", name), ("Account", account), ("Type", plan_type), ("Status", "Draft")]:
         assert fusion.read(label) == value, (label, fusion.read(label))
-    fusion.confirm_dialog("Save and Continue")
+    fusion.confirm_dialog(save)
     fusion.wait_ready()
     dialog = fusion.dialog()
-    assert dialog and f"Edit Business Plan: {name}" in dialog.body_text, dialog or fusion.errors()
+    if save == "Save and Close":
+        assert not dialog and not fusion.errors(), dialog or fusion.errors()
+    else:
+        assert dialog and f"Edit Business Plan: {name}" in dialog.body_text, dialog or fusion.errors()
 
 
 def add_plan_objective(tb, fusion, name: str, objective_type: str) -> None:
