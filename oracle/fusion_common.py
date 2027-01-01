@@ -1748,6 +1748,66 @@ def open_lead_activities(tb, fusion, lead: str) -> list[dict]:
     return [activities.record_at(i) for i in range(1, activities.row_count() + 1)]
 
 
+def open_quick_action(tb, fusion, action: str) -> None:
+    """Open a Quick Action link (Create Contact, Create Call Report...) on the Sales home page."""
+    fusion.go_home()
+    fusion.wait_ready()
+    tb.web.page(title="*").link(text=action, visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while not fusion.page_title().startswith(action):
+        assert time.monotonic() < deadline, fusion.page_title()
+        time.sleep(2)
+
+
+def _checkbox_checked(tb, label: str) -> bool:
+    """Whether the visible checkbox whose row reads `label` is checked."""
+    return tb.web.page(title="*").javascript(
+        "const c = Array.from(document.querySelectorAll('input[type=checkbox]')).find(e => e.offsetParent &&"
+        f" (e.closest('tr,div') || {{}}).textContent.trim() === {json.dumps(label)}); return c ? String(c.checked) : 'missing';")
+
+
+def create_call_report(tb, fusion, subject: str) -> dict:
+    """Quick Actions > Create Call Report (Call answered, Call); Save and Continue; return the Details values."""
+    open_quick_action(tb, fusion, "Create Call Report")
+    fusion.fill("Subject", subject)
+    fusion.select("Outcome", "Call answered")
+    fusion.select("Type", "Call")
+    fusion.wait_ready()
+    assert _checkbox_checked(tb, "Private") == "false", "Private is checked"
+    fusion.click_action("Save and Continue")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while f"Edit Call Report: {subject}: Details" not in _page_text(tb):
+        assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:300]
+        time.sleep(2)
+    return {"Subject": fusion.read("Subject"), "Private": _checkbox_checked(tb, "Private"),
+            "Outcome": fusion.read("Outcome"), "Type": fusion.read("Type")}
+
+
+def create_contact(tb, fusion, first: str, last: str, account: str, city: str, email: str) -> dict:
+    """Quick Actions > Create Contact; Save and Continue; return the saved First Name, Last Name and Email."""
+    open_quick_action(tb, fusion, "Create Contact")
+    fusion.fill("First Name", first)
+    fusion.fill("Last Name", last)
+    fusion.fill("Account", account)  # autocompletes on Tab
+    fusion.wait_ready()
+    assert fusion.read("Country") == "United States", fusion.read("Country")
+    fusion.fill("City", city)
+    fusion.fill("Email", email)
+    fusion.wait_ready()
+    for label, value in [("First Name", first), ("Last Name", last), ("Account", account), ("City", city),
+                         ("Email", email)]:
+        assert fusion.read(label) == value, (label, fusion.read(label))
+    fusion.click_action("Save and Continue")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while "Edit Contact:" not in _page_text(tb):
+        assert time.monotonic() < deadline, fusion.errors() or _page_text(tb)[:300]
+        time.sleep(2)
+    return {"First Name": fusion.read("First Name"), "Last Name": fusion.read("Last Name"), "Email": fusion.read("Email")}
+
+
 # Accounts (Sales > Accounts)
 
 def create_account(tb, fusion, name: str, employees: str, contact: str, address: str, city: str) -> None:

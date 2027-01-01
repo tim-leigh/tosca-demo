@@ -65,6 +65,8 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc57_create_business_plan_without_objective.py` | TC-57 Create Business Plan without objective | Sales Representative | Passing (~1 min) |
 | `test_tc58_create_project_us_billable_multilevel_prbs_pem.py` | TC-58 Create new project with 'US Billable with Multilevel PRBS for PEM Integration' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc59_create_project_us_east_billable_no_burden.py` | TC-59 Create new project with 'US East Billable no burden' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc60_create_call_report.py` | TC-60 Create Call Report | Sales Representative | Passing (~1 min) |
+| `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -277,3 +279,6 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search
   region collapses after each search, so the test expands it again.
+- **Quick Actions (TC-60, TC-64).** Create Call Report and Create Contact are
+  links on the Sales home page. TC-64's contact email uses @example.com
+  rather than qTest's @test.com.

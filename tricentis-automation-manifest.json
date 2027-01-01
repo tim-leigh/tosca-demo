@@ -990,6 +990,38 @@
       "sha": "77191d3b26bf741bcf950629d6e5a3d50273dd82"
     },
     {
+      "id": "oracle/test_tc60_create_call_report.py::test_tc60_create_call_report",
+      "file": "oracle/test_tc60_create_call_report.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-60 Create Call Report",
+      "description": "A call report created from Quick Actions keeps its subject, outcome and type.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Save and close the call report"
+      ],
+      "sha": "dffdc5278375f12a815d0ea3db77f8451f4a659b"
+    },
+    {
+      "id": "oracle/test_tc64_create_contact.py::test_tc64_create_contact",
+      "file": "oracle/test_tc64_create_contact.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-64 Create Contact",
+      "description": "A contact created from Quick Actions keeps its name and email.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Save and close the contact"
+      ],
+      "sha": "08b5c332902576d098299c88aabaaf7d0d01a89e"
+    },
+    {
       "id": "oracle/test_tc6_cancel_supplier_invoice.py::test_tc6_cancel_supplier_invoice",
       "file": "oracle/test_tc6_cancel_supplier_invoice.py",
       "path": "Oracle Fusion/oracle",
