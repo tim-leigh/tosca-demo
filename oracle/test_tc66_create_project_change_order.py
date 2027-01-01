@@ -12,8 +12,8 @@ Notes from the demo pod:
 - Ticking Approver also ticks Implementor.
 - After Close Change Document the change order leaves the default "Requiring
   attention" list; with Show = Completed it is listed with Stage Close,
-  Status Completed. That takes a few minutes, so the test reopens the list
-  until it shows.
+  Status Completed. The first change of Show away from the default does not
+  refresh the list, so the helper changes it twice.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def test_tc66_create_project_change_order(tb) -> None:
         fusion.click_menu("Actions > Close Change Document")
         fusion.wait_ready()
         assert not fusion.errors() and not fusion.dialog(), fusion.errors() or fusion.dialog()
-        # The closed order takes a few minutes to show under Completed; reopen the list until it does.
+        # Reopen the list until the closed order shows under Completed (normally the first time).
         deadline = time.monotonic() + int(os.environ.get("ORACLE_FUSION_PROCESS_TIMEOUT_S", "600"))
         while True:
             open_project_management_task(tb, fusion, PROJECT, "Manage Change Orders")

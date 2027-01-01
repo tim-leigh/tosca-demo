@@ -2266,10 +2266,13 @@ def project_change_order_state(tb, fusion, name: str, show: str | None = None, t
     """(Stage, Status) of change order `name` on Manage Change Orders (optionally switching the Show filter)."""
     deadline = time.monotonic() + timeout_s
     while True:
-        if show and fusion.read("Show") != show:  # the filter resets while the list reloads
-            fusion.select("Show", show)
-            fusion.wait_ready()
-            time.sleep(4)  # the list reloads after the page settles; a search before that finds nothing
+        if show and fusion.read("Show") != show:
+            # The first change away from the default "Requiring attention" does not reach the list query
+            # (it keeps showing No data); a second change does. So go through another value first.
+            for value in ("All" if show != "All" else "Completed", show):
+                fusion.select("Show", value)
+                fusion.wait_ready()
+                time.sleep(4)
         fusion.search("Name", name)  # the list only renders its first rows
         fusion.wait_ready()
         time.sleep(3)
