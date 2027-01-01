@@ -1196,6 +1196,75 @@
       "sha": "76e31c342756ba07925b65eeef6c06548a0025a3"
     },
     {
+      "id": "oracle/test_tc74_expense_entertainment.py::test_tc74_expense_entertainment",
+      "file": "oracle/test_tc74_expense_entertainment.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-74 Submit expense report against project for Entertainment expense",
+      "description": "A Entertainment expense charged to a project is submitted for approval.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create expense report",
+        "Submit expense report",
+        "Check the approver"
+      ],
+      "sha": "2fd97b43e75ea4697bd4bcac95f87c3c87f83221"
+    },
+    {
+      "id": "oracle/test_tc77_create_lead.py::test_tc77_create_lead",
+      "file": "oracle/test_tc77_create_lead.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-77 Create Lead",
+      "description": "A new qualified lead is listed with its account.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create lead",
+        "Find the lead"
+      ],
+      "sha": "6284f5784002062be9a5fdec6bf87a4ac9b468bd"
+    },
+    {
+      "id": "oracle/test_tc78_create_project_us_south_billable_no_burden.py::test_tc78_create_project_us_south_billable_no_burden",
+      "file": "oracle/test_tc78_create_project_us_south_billable_no_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-78 Create new project with 'US South Billable no burden' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "c6f8304837a2c3f0b267630cdc97a827458dc174"
+    },
+    {
+      "id": "oracle/test_tc79_create_project_us_west_billable_no_burden.py::test_tc79_create_project_us_west_billable_no_burden",
+      "file": "oracle/test_tc79_create_project_us_west_billable_no_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-79 Create new project with 'US West Billable no Burden' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "0408e0454ed8a1240c54082d50d61e1fc05ddf58"
+    },
+    {
       "id": "oracle/test_tc7_cancel_purchase_order.py::test_tc7_cancel_purchase_order",
       "file": "oracle/test_tc7_cancel_purchase_order.py",
       "path": "Oracle Fusion/oracle",
