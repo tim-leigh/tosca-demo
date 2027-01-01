@@ -1006,6 +1006,23 @@
       "sha": "dffdc5278375f12a815d0ea3db77f8451f4a659b"
     },
     {
+      "id": "oracle/test_tc63_create_pack.py::test_tc63_create_pack",
+      "file": "oracle/test_tc63_create_pack.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-63 Create Pack",
+      "description": "A new item gets a pack with an existing item above it.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item",
+        "Close the item"
+      ],
+      "sha": "a8d10b4b27b99457f979b0e595049c4cdab5a418"
+    },
+    {
       "id": "oracle/test_tc64_create_contact.py::test_tc64_create_contact",
       "file": "oracle/test_tc64_create_contact.py",
       "path": "Oracle Fusion/oracle",

@@ -2465,6 +2465,43 @@ def create_item_structure(tb, fusion, item: str, name: str, organization: str = 
     return [structures.record_at(i) for i in range(1, structures.row_count() + 1)]
 
 
+def create_pack(tb, fusion, item: str, pack_item: str, organization: str = "000") -> str:
+    """Tasks > Create Pack for `item`, adding `pack_item` above it; save. Returns the pack hierarchy text."""
+    fusion.open_task("Create Pack")
+    fusion.wait_ready()
+    fusion.fill("Organization", organization)
+    fusion.wait_ready()
+    fusion.fill("Item", item)
+    fusion.wait_ready()
+    assert (fusion.read("Organization"), fusion.read("Item")) == (organization, item)
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Create Pack" and item in dialog.body_text, dialog
+    # "Add pack item" and "Above" are the defaults.
+    checked = tb.web.page(title="*").javascript(
+        "return Array.from(document.querySelectorAll('input[type=radio]')).filter(e => e.offsetParent && e.checked)"
+        ".map(e => (e.closest('td,span,div') || {}).textContent.trim()).join('|')").split("|")
+    assert "Add pack item" in checked and "Above" in checked, checked
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Add Pack Item", dialog
+    fusion.fill("Item", pack_item)
+    fusion.confirm_dialog("Search")
+    fusion.wait_ready()
+    fusion.table("Search Results").click_row(pack_item)
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    assert not fusion.dialog() and f"Edit Item: {item} ({organization})" in _page_text(tb), fusion.dialog() or _page_text(tb)[:300]
+    fusion.click_action("Save")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    found = re.search(rf"\S+ {re.escape(pack_item)} .*?{re.escape(item)}", _page_text(tb))
+    assert found, f"{pack_item} is not above {item} in the pack hierarchy"
+    return found.group(0)
+
+
 def add_item_to_change_order(tb, fusion, item: str, change_order: str, organization: str = "000") -> str:
     """Manage Items: add `item` to the existing change order and open it (Save and Edit); return its page text."""
     fusion.open_task("Manage Items")

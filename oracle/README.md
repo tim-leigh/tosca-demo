@@ -66,6 +66,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc58_create_project_us_billable_multilevel_prbs_pem.py` | TC-58 Create new project with 'US Billable with Multilevel PRBS for PEM Integration' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc59_create_project_us_east_billable_no_burden.py` | TC-59 Create new project with 'US East Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc60_create_call_report.py` | TC-60 Create Call Report | Sales Representative | Passing (~1 min) |
+| `test_tc63_create_pack.py` | TC-63 Create Pack | Product Manager | Passing (~2 min) |
 | `test_tc64_create_contact.py` | TC-64 Create Contact | Sales Representative | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
