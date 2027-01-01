@@ -46,6 +46,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
 | `test_tc40_assign_resources_to_project_tasks.py` | TC-40 Assign resources to project tasks | Project Manager | Passing (~6 min) |
+| `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -195,3 +196,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   and authorization approvals). Amy's last approved time cards are from
   May 2025. Exploring left two submitted time cards for Amy (1/5/26 and
   12/28/26, 8 h each).
+- **Subinventory transfers (TC-43).** Item CM2151001 has a negative balance in
+  Completed (the qTest source) in Seattle, so the test moves it from Stores
+  to Staging. As in TC-37, the line drawer's Submit posts the transfer
+  without a message; the test checks both subinventories' available
+  quantities.

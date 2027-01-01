@@ -1919,6 +1919,30 @@ def open_interorganization_transfer(tb, fusion, organization: str) -> None:
         time.sleep(1)
 
 
+def open_subinventory_transfer(tb, fusion, organization: str, reason: str) -> None:
+    """Start a Subinventory Transfer in `organization` with `reason` (Inventory Management > View all actions)."""
+    open_inventory_management(fusion)
+    fusion.click_action("View all actions")
+    fusion.wait_ready()
+    fusion.click_action("Subinventory Transfer")
+    fusion.wait_ready()
+    page = tb.web.page(title="*")
+    rw_select(page, "Organization Name", organization)
+    page.button(text="Continue", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while "Reason" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+    rw_select(page, "Reason", reason)
+    page.button(text="Continue", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while "Item or GTIN Barcode" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+
+
 def available_quantity(tb) -> float:
     """The "Available quantity is N" hint under a transfer line's Quantity."""
     deadline = time.monotonic() + 30

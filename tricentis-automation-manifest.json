@@ -646,6 +646,22 @@
       "sha": "52b22183d456ddb7f921a307d085f9a066627e11"
     },
     {
+      "id": "oracle/test_tc43_create_subinventory_transfer.py::test_tc43_create_subinventory_transfer",
+      "file": "oracle/test_tc43_create_subinventory_transfer.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-43 Create Subinventory Transfer",
+      "description": "Move one unit of an item to Staging and check both available quantities.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Check the available quantities"
+      ],
+      "sha": "6fddca4243c71b874fcb9c4b76da9479c03190dd"
+    },
+    {
       "id": "oracle/test_tc4_auto_approve_requisition.py::test_tc4_auto_approve_requisition",
       "file": "oracle/test_tc4_auto_approve_requisition.py",
       "path": "Oracle Fusion/oracle",
