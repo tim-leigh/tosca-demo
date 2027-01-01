@@ -646,6 +646,25 @@
       "sha": "52b22183d456ddb7f921a307d085f9a066627e11"
     },
     {
+      "id": "oracle/test_tc42_create_verify_delete_task_from_lead.py::test_tc42_create_verify_delete_task_from_lead",
+      "file": "oracle/test_tc42_create_verify_delete_task_from_lead.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-42 Create , Verify and Delete Task from Lead",
+      "description": "A task created from a lead shows in its activities and can be deleted.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create lead",
+        "Find the lead",
+        "Check the task in the lead's activities",
+        "Delete the task"
+      ],
+      "sha": "4f13184b07f4309fa0308d15256efd9659b6b60c"
+    },
+    {
       "id": "oracle/test_tc43_create_subinventory_transfer.py::test_tc43_create_subinventory_transfer",
       "file": "oracle/test_tc43_create_subinventory_transfer.py",
       "path": "Oracle Fusion/oracle",

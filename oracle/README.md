@@ -46,6 +46,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc38_cash_advances.py` | TC-38 Cash Advances | Employee, Expense Approver | Passing (~4 min) |
 | `test_tc39_reject_expense.py` | TC-39 Reject expense | Employee, Expense Approver | Passing (~4.5 min) |
 | `test_tc40_assign_resources_to_project_tasks.py` | TC-40 Assign resources to project tasks | Project Manager | Passing (~6 min) |
+| `test_tc42_create_verify_delete_task_from_lead.py` | TC-42 Create , Verify and Delete Task from Lead | Sales Representative | Passing (~2.5 min) |
 | `test_tc43_create_subinventory_transfer.py` | TC-43 Create Subinventory Transfer | Inventory Manager | Passing (~4 min) |
 | `test_tc44_create_account.py` | TC-44 Create Account | Sales Representative | Passing (~1 min) |
 
@@ -206,3 +207,8 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   (qTest names the Channel Operations Manager). The pack's LOV search puts the
   contact's name in the search dialog's Account field and finds nothing, so
   the test types Darvin Morton into Primary Contact, which autocompletes.
+- **Lead tasks (TC-42).** The test deletes only the task it created in the same
+  run (the qTest step). "Today" is the pod's date, read from the new lead's
+  Creation Date, because the pod runs on US Pacific time. The task opens in
+  an Edit Task dialog whose Actions menu (Delete Task) is separate from the
+  lead page's.

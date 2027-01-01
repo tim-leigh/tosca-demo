@@ -1573,6 +1573,69 @@ def convert_lead(tb, fusion, name: str) -> str:
     return opportunity
 
 
+def _click_menu_item(tb, label: str) -> None:
+    """Click the visible menu item `label` of an open ADF menu."""
+    page = tb.web.page(title="*")
+    items = '[role="menuitem"]'
+    texts = [page.element(css=items, visible=True, index=i).read().strip()
+             for i in range(1, page.element(css=items, visible=True).count() + 1)]
+    assert label in texts, f"No menu item {label!r} in {texts}"
+    page.element(css=items, visible=True, index=texts.index(label) + 1).click()
+
+
+def create_lead_task(tb, fusion, lead: str, subject: str, due: str) -> None:
+    """From the Leads list, run the lead's Actions > Create Task; save a Meeting task due on `due`."""
+    rows = search_sales_list(tb, fusion, lead)
+    assert [r["Lead Name"] for r in rows] == [lead], rows
+    fusion.table("Results").click_cell("1", "Actions")
+    time.sleep(1)
+    _click_menu_item(tb, "Create Task")
+    fusion.wait_ready()
+    fusion.fill("Subject", subject)
+    fusion.set_date("Due Date", due)
+    fusion.select("Type", "Meeting")
+    fusion.select("Priority", "Medium")
+    fusion.select("Status", "Not started")
+    fusion.wait_ready()
+    for label, value in [("Subject", subject), ("Due Date", due), ("Type", "Meeting"),
+                         ("Priority", "Medium"), ("Status", "Not started")]:
+        assert fusion.read(label) == value, (label, fusion.read(label))
+    fusion.click_action("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+
+
+def open_lead_activities(tb, fusion, lead: str) -> list[dict]:
+    """Open the listed lead `lead`, show its Activities and return their rows."""
+    page = tb.web.page(title="*")
+    if f"Edit Lead: {lead}" not in _page_text(tb):
+        page.link(text=lead, visible=True).click()
+        fusion.wait_ready()
+    page.link(text="Activities", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while f"Edit Lead: {lead} : Activities" not in _page_text(tb):
+        assert time.monotonic() < deadline, _page_text(tb)[:300]
+        time.sleep(1)
+    activities = fusion.table("Summary")
+    return [activities.record_at(i) for i in range(1, activities.row_count() + 1)]
+
+
+def delete_open_task(tb, fusion) -> None:
+    """Delete the task open in the Edit Task dialog (Actions > Delete Task > Yes)."""
+    page = tb.web.page(title="*")
+    # The lead page has its own Actions menu; the task dialog's is nested under r2:0.
+    page.element(css='[id$=":r2:0:pt1:object-subtitle:actions-menu-btn"] a', visible=True, index=1).click()
+    time.sleep(1)
+    _click_menu_item(tb, "Delete Task")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and "Yes" in dialog.buttons, dialog
+    fusion.confirm_dialog("Yes")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+
+
 # Accounts (Sales > Accounts)
 
 def create_account(tb, fusion, name: str, employees: str, contact: str, address: str, city: str) -> None:
