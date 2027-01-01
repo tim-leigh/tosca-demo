@@ -1071,7 +1071,7 @@
         "Approve it",
         "Close the change document"
       ],
-      "sha": "1e4bc6fcc1101982a013e3ee2a0600acf9a1cad8"
+      "sha": "186f53293d5b235c96750bc901d1ea5dadb91bb9"
     },
     {
       "id": "oracle/test_tc67_create_absence.py::test_tc67_create_absence",
