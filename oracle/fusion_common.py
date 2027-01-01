@@ -57,6 +57,7 @@ DEFAULT_USERS.update(
         "CHANNEL_OPERATIONS_MANAGER": "BILL.CROSS",  # alternates: ROBIN.MARLOW, PORTER.ADAMS
         "PROJECT_MANAGER": "AMY.MARLIN",  # alternates: ALAN.JAMES, MARY.WHITAKER
         "LINE_MANAGER": "DONALD.GRAY",  # Amy Marlin's manager; approves her time cards
+        "GENERAL_ACCOUNTANT": "ART.RATCLIFFE",  # GL Accountant; KERRY.LANE is inactive; alternate: HANNAH.BROWN
         "PRODUCT_MANAGER": "KEVIN.SCHOTT",  # CASEY.BROWN sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are inactive
     }
 )
