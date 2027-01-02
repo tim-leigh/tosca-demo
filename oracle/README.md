@@ -86,6 +86,10 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc78_create_project_us_south_billable_no_burden.py` | TC-78 Create new project with 'US South Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc80_create_bank_account_transfer.py` | TC-80 Create Bank Account Transfer | Cash Manager | Passing (~1 min) |
+| `test_tc81_update_item_attributes.py` | TC-81 Update item attributes | Product Manager | Passing (~2 min) |
+| `test_tc84_create_project_us1_billable_no_burden.py` | TC-84 Create new project with 'US1 Billable no Burden' template | Project Manager | Passing (~1.5 min) |
+| `test_tc85_create_project_us1_billable_with_burden.py` | TC-85 Create new project with 'US1 Billable with Burden' template. | Project Manager | Passing (~1.5 min) |
+| `test_tc86_validate_item_master_creation_in_wms.py` | TC-86 Validate item master creation in WMS | Product Manager | Passing (~1.5 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -284,7 +288,7 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   item. Manage Work Items can only link existing items. The other project
   managers offered, ALAN.JAMES and MARY.WHITAKER, are inactive ("inactive
   for an extended period").
-- **Projects from templates (TC-50, TC-51, TC-58, TC-59, TC-68, TC-69, TC-78, TC-79).** Manage Projects > Create only
+- **Projects from templates (TC-50, TC-51, TC-58, TC-59, TC-68, TC-69, TC-78, TC-79, TC-84, TC-85).** Manage Projects > Create only
   offers Save and Continue, which opens the new project's financial plan; the
   tests close it with Save and Close. New projects start as Approved; the
   tests change them to Active from the Project Status link. TC-58's template
@@ -320,6 +324,13 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Search..., which finds the group by name; both dialogs are then cancelled.
   That search does not list the group's items. Exploration left item
   WMS_ITEM46633 in group "TBox Delete PROBE" (also unsubmitted).
+- **New items (TC-81, TC-86).** Both sign in as KEVIN.SCHOTT (see TC-45)
+  and create their own item in organization 000 (unit Ea, Finished Good,
+  stocked and transactable). TC-81 then changes only that new item's
+  description to "Mango Juice 1L – Premium."; no existing item is edited.
+  The item numbers (INV-100 plus 3 digits, WMS_ITEM plus 4 digits) follow
+  qTest, so a clash with an earlier run's item is possible. No deletes, so
+  each run leaves its item.
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search

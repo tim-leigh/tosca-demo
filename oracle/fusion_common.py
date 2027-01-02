@@ -3380,3 +3380,16 @@ def find_delete_group(tb, fusion, item: str, group: str) -> list[dict]:
     fusion.wait_ready()
     assert not fusion.dialog(), fusion.dialog()
     return rows
+
+
+def update_pim_item_description(tb, fusion, item: str, description: str, organization: str = "000") -> None:
+    """Open `item` from Manage Items, change its Description and Save; check the save raised no errors."""
+    open_pim_item(tb, fusion, item, organization)
+    fusion.fill("Description", description)
+    fusion.wait_ready()
+    assert fusion.read("Description") == description, fusion.read("Description")
+    fusion.click_action("Save")
+    fusion.wait_ready()
+    assert not fusion.errors(), fusion.errors()
+    dialog = fusion.dialog()
+    assert not dialog or not dialog.is_error, dialog

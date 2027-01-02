@@ -1357,6 +1357,74 @@
       "sha": "098354f7a80fef7636b97f7d039119443aa1d8da"
     },
     {
+      "id": "oracle/test_tc81_update_item_attributes.py::test_tc81_update_item_attributes",
+      "file": "oracle/test_tc81_update_item_attributes.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-81 Update item attributes",
+      "description": "The description of a newly created item is changed and saved.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item",
+        "Change the description and save",
+        "Open the item again and check the description"
+      ],
+      "sha": "da7c5369b9d19d8bf299cdc37075d603e684dc3c"
+    },
+    {
+      "id": "oracle/test_tc84_create_project_us1_billable_no_burden.py::test_tc84_create_project_us1_billable_no_burden",
+      "file": "oracle/test_tc84_create_project_us1_billable_no_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-84 Create new project with 'US1 Billable no Burden' template",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "58ed0c9014a451a82ac50e6db55a6ee545983221"
+    },
+    {
+      "id": "oracle/test_tc85_create_project_us1_billable_with_burden.py::test_tc85_create_project_us1_billable_with_burden",
+      "file": "oracle/test_tc85_create_project_us1_billable_with_burden.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-85 Create new project with 'US1 Billable with Burden' template.",
+      "description": "A project created from the template can be made Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Find the project",
+        "Change the project status to Active"
+      ],
+      "sha": "d019d5c52851051f07d8c3726325b24067f1cfa1"
+    },
+    {
+      "id": "oracle/test_tc86_validate_item_master_creation_in_wms.py::test_tc86_validate_item_master_creation_in_wms",
+      "file": "oracle/test_tc86_validate_item_master_creation_in_wms.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-86 Validate item master creation in WMS",
+      "description": "A new stocked, transactable Finished Good item is found with its attributes.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item"
+      ],
+      "sha": "ddf5c888acba40ef7ba9b2b0532914fdc7e549c6"
+    },
+    {
       "id": "oracle/test_tc8_cancel_requisition_before_approval.py::test_tc8_cancel_requisition_before_approval",
       "file": "oracle/test_tc8_cancel_requisition_before_approval.py",
       "path": "Oracle Fusion/oracle",
