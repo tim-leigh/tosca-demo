@@ -61,7 +61,8 @@ DEFAULT_USERS.update(
         "HR_SPECIALIST": "LINDA.CAIRNS",  # alternates: BETTY.ANDERSON, PAUL.CARLSON
         "PRODUCT_MANAGER": "KEVIN.SCHOTT",  # CASEY.BROWN sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are inactive
         "SALES_ADMINISTRATOR": "BURT.LEE",  # AMY.FENG is inactive
-        "RECRUITER": "CONRAD.HAGAN",  # sign-in fails (invalid username or password); HELEN.MATTHEWS and JAMES.MILLER are inactive
+        "RECRUITER": "CONRAD.HAGAN",  # sign-in fails (invalid username or password); HELEN.MATTHEWS, JAMES.MILLER,
+        # MARK.WINTERLING, SHERIDAN.ROWE and JACK.FISHER are inactive
     }
 )
 

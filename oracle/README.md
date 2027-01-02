@@ -356,8 +356,9 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   leaves its product; exploration left product 9005 "TBox Product PROBE".
 - **Job requisition (TC-82, blocked).** None of the recruiter users
   offered can sign in: CONRAD.HAGAN is refused with "Invalid username or
-  password", and HELEN.MATTHEWS and JAMES.MILLER are inactive ("inactive for
-  an extended period"). Each was tried once; nothing else was done. The test
+  password"; HELEN.MATTHEWS, JAMES.MILLER, MARK.WINTERLING, SHERIDAN.ROWE and
+  JACK.FISHER (Director of Recruitment) are inactive ("inactive for an
+  extended period"). Each was tried once; nothing else was done. The test
   needs a working Recruiter user (set ORACLE_FUSION_RECRUITER_USER).
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
