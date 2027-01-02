@@ -87,6 +87,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc80_create_bank_account_transfer.py` | TC-80 Create Bank Account Transfer | Cash Manager | Passing (~1 min) |
 | `test_tc81_update_item_attributes.py` | TC-81 Update item attributes | Product Manager | Passing (~2 min) |
+| (none) | TC-82 Create Job Requisition With Job | Recruiter | Blocked: no recruiter user can sign in (see below) |
 | `test_tc83_create_partner.py` | TC-83 Create Partner | Channel Operations Manager | Passing (~1.5 min) |
 | `test_tc84_create_project_us1_billable_no_burden.py` | TC-84 Create new project with 'US1 Billable no Burden' template | Project Manager | Passing (~1.5 min) |
 | `test_tc85_create_project_us1_billable_with_burden.py` | TC-85 Create new project with 'US1 Billable with Burden' template. | Project Manager | Passing (~1.5 min) |
@@ -353,6 +354,11 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   the test notes the number at create time, searches it and checks the name.
   Only a new product is created (no catalog or price book change). Each run
   leaves its product; exploration left product 9005 "TBox Product PROBE".
+- **Job requisition (TC-82, blocked).** None of the recruiter users
+  offered can sign in: CONRAD.HAGAN is refused with "Invalid username or
+  password", and HELEN.MATTHEWS and JAMES.MILLER are inactive ("inactive for
+  an extended period"). Each was tried once; nothing else was done. The test
+  needs a working Recruiter user (set ORACLE_FUSION_RECRUITER_USER).
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search
