@@ -92,6 +92,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc85_create_project_us1_billable_with_burden.py` | TC-85 Create new project with 'US1 Billable with Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc86_validate_item_master_creation_in_wms.py` | TC-86 Validate item master creation in WMS | Product Manager | Passing (~1.5 min) |
 | `test_tc87_create_bank_statement_report.py` | TC-87 Create Bank Statement Report | Cash Manager | Passing (~1 min); step 6 output not available on the pod (see below) |
+| `test_tc88_create_product.py` | TC-88 Create Product | Sales Administrator | Passing (~1 min) |
 
 All times are standalone runs on the demo pod.
 
@@ -116,7 +117,8 @@ limit) and `ANITA.KENNEDY` (Casey's expenses and cash advances). TC-34 signs in 
 Sales Representative `CINDY.COCHRAN`, TC-36 as the Channel Operations Manager
 `BILL.CROSS`, TC-40 as the Project Manager `AMY.MARLIN`. TC-45 signs in as the
 Product Manager `KEVIN.SCHOTT`. TC-61 uses the GL Accountant `ART.RATCLIFFE` and
-TC-62 the HR Specialist `LINDA.CAIRNS`. Override one with
+TC-62 the HR Specialist `LINDA.CAIRNS`. TC-88 signs in as the Sales
+Administrator `BURT.LEE` (`AMY.FENG` is inactive). Override one with
 `ORACLE_FUSION_<ROLE>_USER`.
 
 Shared flows (sign-in, sign-out and switch user, Submit with its confirmation,
@@ -345,6 +347,12 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Status NA), so qTest step 6 "view its output" cannot be checked. The test
   checks the process details and the log attachment and prints the Output
   section. The report only reads data.
+- **Sales product (TC-88).** AMY.FENG is inactive, so the test uses
+  BURT.LEE. Create Product defaults the Product Number from a sequence; the
+  Products page's Find and Advanced Search search by Product Number only, so
+  the test notes the number at create time, searches it and checks the name.
+  Only a new product is created (no catalog or price book change). Each run
+  leaves its product; exploration left product 9005 "TBox Product PROBE".
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search

@@ -1459,6 +1459,21 @@
       "sha": "752a693d4dea3a4ef3f3fc8e590b8961aee3f69e"
     },
     {
+      "id": "oracle/test_tc88_create_product.py::test_tc88_create_product",
+      "file": "oracle/test_tc88_create_product.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-88 Create Product",
+      "description": "A new Goods sales product with a default unit is found with a product number.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in"
+      ],
+      "sha": "fc2f77ddbe13a9f4db4be1f8ce5c4743e6abf55c"
+    },
+    {
       "id": "oracle/test_tc8_cancel_requisition_before_approval.py::test_tc8_cancel_requisition_before_approval",
       "file": "oracle/test_tc8_cancel_requisition_before_approval.py",
       "path": "Oracle Fusion/oracle",

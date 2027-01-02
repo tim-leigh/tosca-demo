@@ -60,6 +60,8 @@ DEFAULT_USERS.update(
         "GENERAL_ACCOUNTANT": "ART.RATCLIFFE",  # GL Accountant; KERRY.LANE is inactive; alternate: HANNAH.BROWN
         "HR_SPECIALIST": "LINDA.CAIRNS",  # alternates: BETTY.ANDERSON, PAUL.CARLSON
         "PRODUCT_MANAGER": "KEVIN.SCHOTT",  # CASEY.BROWN sees no item classes; LINDA.WILLIAMS and KAREN.CURTIS are inactive
+        "SALES_ADMINISTRATOR": "BURT.LEE",  # AMY.FENG is inactive
+        "RECRUITER": "CONRAD.HAGAN",  # alternates: HELEN.MATTHEWS, JAMES.MILLER
     }
 )
 
@@ -3471,3 +3473,45 @@ def scheduled_process_details(tb, process_id: str) -> dict:
     log = text.split("Log Attachment", 1)[1].split("Output", 1)[0].strip() if "Log Attachment" in text else ""
     output = text.split("Output", 1)[1].split("Parameters", 1)[0].strip() if "Output" in text else ""
     return {"text": text, "log": log, "output": output}
+
+
+# --- Sales products (Sales > Products) --------------------------------------------------------
+
+
+def create_sales_product(tb, fusion, name: str, description: str, product_type: str = "Goods", uom: str = "ALB") -> str:
+    """Sales > Products > Create Product; Save and Continue, then Save and Close; return the product number."""
+    fusion.navigate("Sales > Products")
+    fusion.wait_ready()
+    fusion.click_action("Create Product")
+    fusion.wait_ready()
+    number = fusion.read("Product Number")  # defaulted from the pod's sequence
+    assert number, "Product Number did not default"
+    fusion.fill("Name", name)
+    fusion.fill("Description", description)
+    fusion.select("Sales Product Type", product_type)
+    fusion.fill("Default UOM", uom)
+    fusion.wait_ready()
+    for label, value in [("Name", name), ("Sales Product Type", product_type), ("Default UOM", uom)]:
+        assert fusion.read(label) == value, (label, fusion.read(label))
+    assert not fusion.errors(), fusion.errors()
+    fusion.confirm_dialog("Save and Continue")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.body_text.startswith(f"Edit Product: {number}"), dialog
+    fusion.confirm_dialog("Save and Close")
+    fusion.wait_ready()
+    assert not fusion.dialog() and not fusion.errors(), fusion.dialog() or fusion.errors()
+    return number
+
+
+def find_sales_products(tb, fusion, product_number: str) -> list[dict]:
+    """Products page: Find by product number (the only search field here); return the Products rows."""
+    tb.web.page(title="*").element(css='input[id$=":srchit::content"]', visible=True).input(product_number, then="ENTER")
+    fusion.wait_ready()
+    deadline = time.monotonic() + 30
+    while True:
+        table = fusion.table("Products")
+        rows = [table.record_at(i) for i in range(1, table.row_count() + 1)]
+        if rows or time.monotonic() > deadline:
+            return rows
+        time.sleep(2)
