@@ -1973,8 +1973,13 @@ def create_deal_registration(tb, fusion, account: str) -> str:
 
 # Partners (Partner Management > Partners)
 
-def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_name: str) -> None:
-    """Create an Active Gold partner with an address and a primary contact; leave it open in Edit Partner."""
+def create_partner(
+    tb, fusion, name: str, address: str, city: str, contact_last_name: str, mobile: tuple[str, str, str] | None = None
+) -> None:
+    """Create an Active Gold partner with an address and a primary contact; leave it open in Edit Partner.
+
+    `mobile` is (country code, area code, number) for the contact's Mobile Phone.
+    """
     with tb.group(f"Create the partner {name}"):
         open_sales_app(tb, fusion, "ZPM_PARTNERS_CARD_0", "Partners", tab="Partner Management")
         fusion.click_action("Create Partner")
@@ -1994,6 +1999,11 @@ def create_partner(tb, fusion, name: str, address: str, city: str, contact_last_
         fusion.fill("First Name", "Test")
         fusion.fill("Last Name", contact_last_name)
         fusion.fill("Job Title", "Sales Manager")
+        if mobile:
+            for label, value in zip(("Mobile Phone", "Mobile Area Code", "Mobile"), mobile):
+                fusion.fill(label, value)
+                fusion.wait_ready()
+                assert fusion.read(label) == value, (label, fusion.read(label))
         fusion.fill("Email", f"{contact_last_name.lower()}@example.com")
         fusion.wait_ready()
         fusion.click_action("Save and Continue")
@@ -3393,3 +3403,71 @@ def update_pim_item_description(tb, fusion, item: str, description: str, organiz
     assert not fusion.errors(), fusion.errors()
     dialog = fusion.dialog()
     assert not dialog or not dialog.is_error, dialog
+
+
+def submit_bank_statement_report(tb, fusion, bank_account: str, from_date: str | None = None) -> str:
+    """Bank Statements and Reconciliation > Tasks > Bank Statement Report: Submit; return the process ID."""
+    fusion.navigate("Cash Management > Bank Statements and Reconciliation")
+    fusion.wait_ready()
+    fusion.open_task("Bank Statement Report")
+    fusion.wait_ready()
+    fusion.fill("Bank Account", bank_account)
+    fusion.wait_ready()
+    if from_date:
+        fusion.set_date("From Statement End Date", from_date)
+        fusion.wait_ready()
+    assert fusion.read("Bank Account") == bank_account and not fusion.errors(), fusion.errors()
+    tb.web.page(title="*").button(text="Submit", visible=True).click()
+    deadline = time.monotonic() + 60
+    dialog = None
+    while not dialog:
+        assert time.monotonic() < deadline, f"No confirmation within 60 s of Submit: {fusion.errors()}"
+        time.sleep(2)
+        dialog = fusion.dialog()
+    match = re.search(r"Process (\d+) was submitted", dialog.body_text)
+    assert match, dialog.body_text
+    fusion.confirm_dialog("OK")
+    fusion.wait_ready()
+    return match.group(1)
+
+
+def wait_for_scheduled_process(tb, fusion, process_id: str, timeout_s: int = 600) -> dict:
+    """Tools > Scheduled Processes: search Process ID, refresh until it ends; return its row (left selected)."""
+    fusion.go_home()
+    fusion.wait_ready()
+    fusion.navigate("Tools > Scheduled Processes")
+    fusion.wait_ready()
+    if tb.web.page(title="*").element(css='[title="Expand Search"]', visible=True).count():
+        fusion.click_action("Expand Search")
+        fusion.wait_ready()
+    fusion.fill("Process ID", process_id)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    deadline = time.monotonic() + timeout_s
+    while True:
+        table = fusion.table("List of Processes Meeting Search Criteria")
+        rows = [table.record_at(i) for i in range(1, table.row_count() + 1)]
+        row = next((r for r in rows if r.get("Process ID") == process_id), None)
+        if row and row.get("Status") in ("Succeeded", "Error", "Warning", "Canceled"):
+            table.click_cell(process_id, "Status")  # show Process Details
+            fusion.wait_ready()
+            return row
+        assert time.monotonic() < deadline, f"Process {process_id} did not finish: {row}"
+        time.sleep(15)
+        fusion.click_action("Refresh")
+        fusion.wait_ready()
+
+
+def scheduled_process_details(tb, process_id: str) -> dict:
+    """Read the Process Details pane of the selected process: its text, and its log and output file links."""
+    page = tb.web.page(title="*")
+    deadline = time.monotonic() + 30
+    text = ""
+    while time.monotonic() < deadline and process_id not in text:
+        time.sleep(2)
+        text = page.javascript(
+            "const t = document.body.innerText.replace(/\\s+/g, ' '); const i = t.indexOf('Process Details');"
+            "return i < 0 ? '' : t.slice(i, i + 1500)")
+    log = text.split("Log Attachment", 1)[1].split("Output", 1)[0].strip() if "Log Attachment" in text else ""
+    output = text.split("Output", 1)[1].split("Parameters", 1)[0].strip() if "Output" in text else ""
+    return {"text": text, "log": log, "output": output}

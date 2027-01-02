@@ -87,9 +87,11 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc80_create_bank_account_transfer.py` | TC-80 Create Bank Account Transfer | Cash Manager | Passing (~1 min) |
 | `test_tc81_update_item_attributes.py` | TC-81 Update item attributes | Product Manager | Passing (~2 min) |
+| `test_tc83_create_partner.py` | TC-83 Create Partner | Channel Operations Manager | Passing (~1.5 min) |
 | `test_tc84_create_project_us1_billable_no_burden.py` | TC-84 Create new project with 'US1 Billable no Burden' template | Project Manager | Passing (~1.5 min) |
 | `test_tc85_create_project_us1_billable_with_burden.py` | TC-85 Create new project with 'US1 Billable with Burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc86_validate_item_master_creation_in_wms.py` | TC-86 Validate item master creation in WMS | Product Manager | Passing (~1.5 min) |
+| `test_tc87_create_bank_statement_report.py` | TC-87 Create Bank Statement Report | Cash Manager | Passing (~1 min); step 6 output not available on the pod (see below) |
 
 All times are standalone runs on the demo pod.
 
@@ -331,6 +333,18 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   The item numbers (INV-100 plus 3 digits, WMS_ITEM plus 4 digits) follow
   qTest, so a clash with an earlier run's item is possible. No deletes, so
   each run leaves its item.
+- **Partner with mobile phone (TC-83).** Like TC-36, but without Assign
+  Territories. The contact gets Job Title Sales Manager and a Mobile Phone
+  with country code 1, area code 555 and a random number; the address,
+  contact name and @example.com email are made up (no test data
+  attachment). Each run leaves its partner and contact.
+- **Bank Statement Report (TC-87).** No test data attachment; the test uses
+  BofA-2869 and a From Statement End Date 7 days back. The report is a BI
+  Publisher job that ESS runs asynchronously: the process reaches Succeeded
+  with a log (ESS_L_<id>), but its Output section stays empty (External Job
+  Status NA), so qTest step 6 "view its output" cannot be checked. The test
+  checks the process details and the log attachment and prints the Output
+  section. The report only reads data.
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search

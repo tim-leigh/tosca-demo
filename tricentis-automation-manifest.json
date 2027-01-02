@@ -1375,6 +1375,24 @@
       "sha": "da7c5369b9d19d8bf299cdc37075d603e684dc3c"
     },
     {
+      "id": "oracle/test_tc83_create_partner.py::test_tc83_create_partner",
+      "file": "oracle/test_tc83_create_partner.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-83 Create Partner",
+      "description": "A new Gold partner with a primary contact and address is listed as Active.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create partner",
+        "Save and close",
+        "Find the partner"
+      ],
+      "sha": "6c0079487c8a28b60a99233cb931ded552bc9b8e"
+    },
+    {
       "id": "oracle/test_tc84_create_project_us1_billable_no_burden.py::test_tc84_create_project_us1_billable_no_burden",
       "file": "oracle/test_tc84_create_project_us1_billable_no_burden.py",
       "path": "Oracle Fusion/oracle",
@@ -1423,6 +1441,22 @@
         "Create pim item"
       ],
       "sha": "ddf5c888acba40ef7ba9b2b0532914fdc7e549c6"
+    },
+    {
+      "id": "oracle/test_tc87_create_bank_statement_report.py::test_tc87_create_bank_statement_report",
+      "file": "oracle/test_tc87_create_bank_statement_report.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-87 Create Bank Statement Report",
+      "description": "The Bank Statement Report is submitted for a bank account and succeeds.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Open the process details"
+      ],
+      "sha": "752a693d4dea3a4ef3f3fc8e590b8961aee3f69e"
     },
     {
       "id": "oracle/test_tc8_cancel_requisition_before_approval.py::test_tc8_cancel_requisition_before_approval",
