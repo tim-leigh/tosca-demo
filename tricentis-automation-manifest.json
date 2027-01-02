@@ -1250,6 +1250,22 @@
       "sha": "13fb2afe3719c0d531ccbaa4203984702ffb6233"
     },
     {
+      "id": "oracle/test_tc76_delete_item.py::test_tc76_delete_item",
+      "file": "oracle/test_tc76_delete_item.py",
+      "path": "Oracle Fusion/oracle",
+      "name": "TC-76 Delete Item",
+      "description": "A new item is put in a new delete group, which is saved but not submitted.",
+      "tags": [
+        "oracle-fusion",
+        "regression"
+      ],
+      "steps": [
+        "Sign in",
+        "Create pim item"
+      ],
+      "sha": "e1c0bfd1a22713246ba77cb4cab553b359391b05"
+    },
+    {
       "id": "oracle/test_tc77_create_lead.py::test_tc77_create_lead",
       "file": "oracle/test_tc77_create_lead.py",
       "path": "Oracle Fusion/oracle",

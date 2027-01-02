@@ -3315,3 +3315,68 @@ def find_bank_account_transfer(tb, fusion, number: str) -> dict:
     match = [r for r in rows if r["Transfer Number"] == number]
     assert match, f"Transfer {number} not listed: {rows}"
     return match[0]
+
+
+# --- PIM: delete groups (never submitted) ----------------------------------------------------
+
+
+def _open_delete_item_dialog(tb, fusion, item: str) -> None:
+    """Manage Items: search `item`, select its row, Actions > Delete; check the Delete Item dialog opened."""
+    fusion.navigate("Product Information Management")
+    fusion.wait_ready()
+    fusion.open_task("Manage Items")
+    fusion.wait_ready()
+    assert search_pim_items(tb, fusion, item), f"{item} not found in Manage Items"
+    results = fusion.table("Item Search Results")
+    results.click_cell(str(results.find(item).row), "Organization")  # select the row (not its item link)
+    time.sleep(1)
+    fusion.click_menu("Actions > Delete")
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Delete Item", dialog
+
+
+def add_item_to_new_delete_group(tb, fusion, item: str, group: str, description: str = "") -> None:
+    """Actions > Delete on `item`: Create new delete group `group`, Save and Close. Does NOT submit the delete."""
+    _open_delete_item_dialog(tb, fusion, item)
+    page = tb.web.page(title="*")
+    page.element(css='input[id$=":radio1::content"]', visible=True).click()  # Create new delete group
+    fusion.wait_ready()
+    fusion.fill("Name", group)
+    if description:
+        fusion.fill("Description", description)
+    fusion.wait_ready()
+    assert fusion.read("Name") == group and not fusion.errors(), fusion.errors()
+    page.button(text="Save and Close", visible=True).click()
+    fusion.wait_ready()
+    deadline = time.monotonic() + 60
+    while fusion.dialog():
+        assert not fusion.errors(), f"Save and Close refused: {fusion.errors()}"
+        assert time.monotonic() < deadline, f"Delete Item dialog still open: {fusion.dialog()}"
+        time.sleep(2)
+    assert not fusion.errors(), fusion.errors()
+
+
+def find_delete_group(tb, fusion, item: str, group: str) -> list[dict]:
+    """Open Actions > Delete on `item`, search the existing delete groups for `group`, then Cancel (nothing saved).
+
+    Returns the Search and Select: Delete Group result rows (Name, Description).
+    """
+    _open_delete_item_dialog(tb, fusion, item)
+    fusion.click_action("Search: Name")
+    time.sleep(2)
+    tb.web.page(title="*").link(text="Search...", visible=True).click()
+    fusion.wait_ready()
+    dialog = fusion.dialog()
+    assert dialog and dialog.title == "Search and Select: Delete Group", dialog
+    fusion.fill("Name", group)
+    fusion.click_action("Search")
+    fusion.wait_ready()
+    table = fusion.table("Results")
+    rows = [table.record_at(i) for i in range(1, table.row_count() + 1)]
+    fusion.click_action("Cancel")  # the Search and Select dialog
+    fusion.wait_ready()
+    tb.web.page(title="*").button(text="Cancel", visible=True).click()  # the Delete Item dialog
+    fusion.wait_ready()
+    assert not fusion.dialog(), fusion.dialog()
+    return rows

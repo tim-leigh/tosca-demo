@@ -81,6 +81,7 @@ TBox SDK tests with the Oracle Fusion pack, built from the qTest project
 | `test_tc73_expense_entertainment_non_employee.py` | TC-73 Submit expense report against project for Entertainment Non Employee Required expense | Project Manager | Passing (~2.5 min) |
 | `test_tc74_expense_entertainment.py` | TC-74 Submit expense report against project for Entertainment expense | Project Manager | Passing (~2.5 min) |
 | `test_tc75_create_bank_account_statement.py` | TC-75 Create Bank Account Statement | Cash Manager | Passing (~1.5 min) |
+| `test_tc76_delete_item.py` | TC-76 Delete Item | Product Manager | Passing (~2.5 min); step 11 Submit Delete left out (see below) |
 | `test_tc77_create_lead.py` | TC-77 Create Lead | Sales Representative | Passing (~1.5 min) |
 | `test_tc78_create_project_us_south_billable_no_burden.py` | TC-78 Create new project with 'US South Billable no burden' template. | Project Manager | Passing (~1.5 min) |
 | `test_tc79_create_project_us_west_billable_no_burden.py` | TC-79 Create new project with 'US West Billable no Burden' template. | Project Manager | Passing (~1.5 min) |
@@ -309,6 +310,16 @@ changing a test, run `tx manifest sync` and commit the manifest with it;
   Settlement in Process with "Pending action to address payment validation
   errors". The test takes no action on it, so no payment file is made. No
   deletes, so each run leaves one statement or one transfer.
+- **Delete Item (TC-76).** The qTest delete group REGRESSION does not exist
+  on the pod. Each run creates a new item and a new delete group "TBox Delete
+  <stamp>" holding only that item (its description names the item). qTest
+  step 11 (Actions > Submit Delete) is left out on purpose: no group is ever
+  submitted, so nothing is deleted, and each run leaves one new item and one
+  unsubmitted delete group. KEVIN.SCHOTT has no Manage Delete Groups task, so
+  step 10 is checked through Actions > Delete > Add to existing delete group >
+  Search..., which finds the group by name; both dialogs are then cancelled.
+  That search does not list the group's items. Exploration left item
+  WMS_ITEM46633 in group "TBox Delete PROBE" (also unsubmitted).
 - **Item organization assignment (TC-49).** Signs in as KEVIN.SCHOTT (see
   TC-45). The Assign to Organizations mass change runs as a process; the test
   searches Manage Items until the item shows in organization 001. The search
